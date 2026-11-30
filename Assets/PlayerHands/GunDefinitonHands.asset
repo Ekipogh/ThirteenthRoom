@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 995f7117da36c2c40b6cba0c85605285, type: 3}
+  m_Name: GunDefinitonHands
+  m_EditorClassIdentifier: Assembly-CSharp::HandPresentationProfile
+  HeldPrefab: {fileID: 4789073278852234053, guid: 835dc3062fff0d540856f667c24bdbb7, type: 3}
+  AttachmentPosition: {x: 0.06, y: -0.025, z: 0}
+  AttachmentEuler: {x: 270, y: 90, z: 0}
+  AttachmentScale: {x: 1, y: 1, z: 1}
+  Grip: {fileID: 7400000, guid: 67ae16515ed25ed4eb1a3a6e5b8b270a, type: 2}
+  Use: {fileID: 7400000, guid: 2bacb9c463295c6468d81f100eb1ad9c, type: 2}
+  Reload: {fileID: 7400000, guid: d8863eb3bc1027b4cb6adb4f7d182116, type: 2}
+  UseEffectTime: 0.85
+  ReloadEffectTime: 1.1
+  FingerCurl: 0.65
+  RemovableCapPath: 
+  CapRemovalTime: 0.3

@@ -24,6 +24,8 @@ public class ItemDefinition : ScriptableObject
     [Min(0f)] public float ShotCooldown = 0.5f;
     [Min(0f)] public float StunSeconds = 3f;
     public AudioClip ReloadSound;
+    [Header("Hands")]
+    public HandPresentationProfile HandPresentation;
 
     [Header("Use Feedback")]
     [Tooltip("Optional sound played after a successful item use.")]

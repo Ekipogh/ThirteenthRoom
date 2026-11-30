@@ -1,0 +1,172 @@
+using System;
+using System.Linq;
+using UnityEngine;
+using UnityEditor;
+using UnityEditor.Animations;
+
+public static class BuildHands
+{
+    const string Folder = "Assets/PlayerHands";
+    static Vector3 R = new Vector3(.16f,-.09f,.26f), L = new Vector3(-.16f,-.11f,.25f);
+    static Vector3 RE = new Vector3(0,-90,-90), LE = new Vector3(0,-90,90);
+    public static object Build()
+    {
+        if (!AssetDatabase.IsValidFolder(Folder)) AssetDatabase.CreateFolder("Assets", "PlayerHands");
+        var grip = Clip("Grip", new[]{0f,.1f},new[]{new Vector3(.12f,-.09f,.26f),new Vector3(.12f,-.09f,.26f)});
+        var gunGrip = Clip("GunGrip", new[]{0f,.1f},new[]{R,R});
+        var press = Clip("Reach", new[]{0f,.16f,.32f,.5f}, new[]{R,new Vector3(.08f,-.08f,.32f),new Vector3(.08f,-.08f,.32f),R}, null,
+            new[]{L,new Vector3(-.22f,-.3f,.12f),new Vector3(-.22f,-.3f,.12f),L});
+        var start=Clip("WorkStart",new[]{0f,.25f},new[]{R,new Vector3(.16f,-.09f,.28f)},null,new[]{L,new Vector3(-.16f,-.09f,.28f)});
+        var loop=Clip("WorkLoop",new[]{0f,.3f,.6f,.9f,1.2f},new[]{new Vector3(.16f,-.09f,.28f),new Vector3(.16f,-.07f,.29f),new Vector3(.16f,-.09f,.28f),new Vector3(.16f,-.11f,.27f),new Vector3(.16f,-.09f,.28f)},null,
+            new[]{new Vector3(-.16f,-.09f,.28f),new Vector3(-.16f,-.11f,.27f),new Vector3(-.16f,-.09f,.28f),new Vector3(-.16f,-.07f,.29f),new Vector3(-.16f,-.09f,.28f)});
+        var end=Clip("WorkEnd",new[]{0f,.25f},new[]{new Vector3(.16f,-.09f,.28f),R},null,new[]{new Vector3(-.16f,-.09f,.28f),L});
+        var drink=Clip("Drink",new[]{0f,.3f,.65f,.9f,1.25f,1.65f},
+            new[]{R,new Vector3(.13f,-.12f,.23f),new Vector3(.08f,-.09f,.19f),new Vector3(.06f,-.06f,.18f),new Vector3(.08f,-.09f,.19f),R},
+            new[]{RE,RE,Tilt(-35),Tilt(-65),Tilt(-35),RE});
+        var fire=Clip("Fire",new[]{0f,.05f,.14f,.28f},new[]{R,R+new Vector3(0,.035f,-.07f),R+new Vector3(0,.015f,-.025f),R},new[]{RE,Tilt(-12),Tilt(-4),RE});
+        var reload=Clip("Reload",new[]{0f,.3f,.8f,1.1f,1.4f,1.75f},
+            new[]{R,new Vector3(.1f,-.06f,.24f),new Vector3(.1f,-.06f,.24f),new Vector3(.1f,-.06f,.24f),new Vector3(.13f,-.06f,.25f),R},
+            new[]{RE,(Quaternion.Euler(0,0,40)*Quaternion.Euler(RE)).eulerAngles,(Quaternion.Euler(0,0,40)*Quaternion.Euler(RE)).eulerAngles,(Quaternion.Euler(0,0,40)*Quaternion.Euler(RE)).eulerAngles,RE,RE},
+            new[]{L,new Vector3(-.05f,-.08f,.25f),new Vector3(.02f,-.04f,.25f),new Vector3(.02f,-.04f,.25f),new Vector3(-.05f,-.08f,.25f),L});
+        // Isolate player changes from the imported locomotion controller.
+        var prefab=PrefabUtility.LoadPrefabContents("Assets/Prefabs/Player.prefab");
+        try
+        {
+            var animator=prefab.GetComponentInChildren<Animator>();
+            string controllerPath=Folder+"/PlayerLocomotion.controller";
+            var controller=AssetDatabase.LoadAssetAtPath<AnimatorController>(controllerPath);
+            if (controller==null)
+            {
+                AssetDatabase.CopyAsset(AssetDatabase.GetAssetPath(animator.runtimeAnimatorController),controllerPath);
+                controller=AssetDatabase.LoadAssetAtPath<AnimatorController>(controllerPath);
+            }
+            var mask=AssetDatabase.LoadAssetAtPath<AvatarMask>(Folder+"/Arms.mask");
+            if (mask==null)
+            {
+                mask=new AvatarMask();
+                for(int i=0;i<(int)AvatarMaskBodyPart.LastBodyPart;i++) mask.SetHumanoidBodyPartActive((AvatarMaskBodyPart)i,false);
+                foreach(var part in new[]{AvatarMaskBodyPart.LeftArm,AvatarMaskBodyPart.RightArm,AvatarMaskBodyPart.LeftFingers,AvatarMaskBodyPart.RightFingers,AvatarMaskBodyPart.LeftHandIK,AvatarMaskBodyPart.RightHandIK}) mask.SetHumanoidBodyPartActive(part,true);
+                AssetDatabase.CreateAsset(mask,Folder+"/Arms.mask");
+            }
+            if (!controller.layers.Any(x=>x.name=="Hands"))
+            {
+                controller.AddLayer("Hands"); var layers=controller.layers; var layer=layers[layers.Length-1];
+                layer.avatarMask=mask;layer.defaultWeight=1f;layer.iKPass=true;layer.stateMachine.AddState("HandIK");
+                controller.layers=layers;EditorUtility.SetDirty(controller);
+            }
+            animator.runtimeAnimatorController=controller;
+            var hands=prefab.GetComponent<PlayerHandController>() ?? prefab.AddComponent<PlayerHandController>();
+            hands.Press=press;hands.HoldStart=start;hands.HoldLoop=loop;hands.HoldEnd=end;
+            var relay=animator.GetComponent<PlayerHandIK>() ?? animator.gameObject.AddComponent<PlayerHandIK>();relay.Owner=hands;
+            PrefabUtility.SaveAsPrefabAsset(prefab,"Assets/Prefabs/Player.prefab");
+        }
+        finally { PrefabUtility.UnloadPrefabContents(prefab); }
+
+        foreach(var guid in AssetDatabase.FindAssets("t:ItemDefinition",new[]{"Assets/SOInstances/ItemDefinitions"}))
+        {
+            var item=AssetDatabase.LoadAssetAtPath<ItemDefinition>(AssetDatabase.GUIDToAssetPath(guid));
+            string source=null;
+            if(item.UseEffect==ItemUseEffect.StaminaPotion) source="Assets/Thirdparty/PolygonHorrorMansion/Prefabs/Props/SM_Prop_Exorcist_Bottle_01.prefab";
+            else
+            {
+                var spawn=AssetDatabase.FindAssets("t:SpawnItemDefinition",new[]{"Assets/SOInstances"}).Select(g=>AssetDatabase.LoadAssetAtPath<SpawnItemDefinition>(AssetDatabase.GUIDToAssetPath(g))).FirstOrDefault(s=>s.ItemDefinition==item && s.ItemPrefab!=null);
+                if(spawn!=null) source=AssetDatabase.GetAssetPath(spawn.ItemPrefab);
+            }
+            GameObject model=source!=null?AssetDatabase.LoadAssetAtPath<GameObject>(source):null;
+            if(item.ItemId=="fruit")
+            {
+                var plant=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Objects/Plant.prefab").GetComponent<PlantInteractable>();
+                model=(GameObject)new SerializedObject(plant).FindProperty("fruitTransform").objectReferenceValue;
+            }
+            if(model==null) throw new Exception("No held model for "+item.DisplayName);
+            var visual=Visual(item.ItemId,model);
+            string path=Folder+"/"+item.name+"Hands.asset";
+            var profile=AssetDatabase.LoadAssetAtPath<HandPresentationProfile>(path);
+            if(profile==null) {profile=ScriptableObject.CreateInstance<HandPresentationProfile>();AssetDatabase.CreateAsset(profile,path);}
+            profile.HeldPrefab=visual;profile.Grip=item.UseEffect==ItemUseEffect.Gun?gunGrip:grip;
+            // Wrist local +X points along the fingers; orient the prop upright and forward in camera space.
+            profile.AttachmentEuler=Quaternion.Inverse(Quaternion.Euler(RE)).eulerAngles;
+            profile.AttachmentPosition=new Vector3(.06f,-.025f,0f);
+            var renderers=visual.GetComponentsInChildren<Renderer>(true);
+            var bounds=renderers[0].bounds;foreach(var renderer in renderers.Skip(1)) bounds.Encapsulate(renderer.bounds);
+            float maxSize=Mathf.Max(bounds.size.x,Mathf.Max(bounds.size.y,bounds.size.z));
+            float desired=item.ItemId=="fruit"?.18f:item.UseEffect==ItemUseEffect.StaminaPotion?.14f:.24f;
+            profile.AttachmentScale=Vector3.one*(item.UseEffect==ItemUseEffect.Gun?1f:Mathf.Min(1f,desired/Mathf.Max(.001f,maxSize)));
+            if(item.UseEffect==ItemUseEffect.Gun) {profile.Use=fire;profile.Reload=reload;profile.ReloadEffectTime=1.1f;}
+            if(item.UseEffect==ItemUseEffect.StaminaPotion) {profile.Use=drink;profile.UseEffectTime=.9f;profile.RemovableCapPath="Cork";profile.CapRemovalTime=.3f;}
+            EditorUtility.SetDirty(profile);item.HandPresentation=profile;EditorUtility.SetDirty(item);
+        }
+        AssetDatabase.SaveAssets();
+        return "Player arms, clips, visual-only held prefabs and item profiles authored.";
+    }
+    static GameObject Visual(string id,GameObject original)
+    {
+        var root=UnityEngine.Object.Instantiate(original);root.name=id+"Held";
+        try
+        {
+            root.transform.SetPositionAndRotation(Vector3.zero,Quaternion.identity);root.transform.localScale=Vector3.one;
+            root.SetActive(true);
+            foreach(var component in root.GetComponentsInChildren<Component>(true).Reverse())
+                if(!(component is Transform) && !(component is MeshFilter) && !(component is Renderer)) UnityEngine.Object.DestroyImmediate(component);
+            foreach(var t in root.GetComponentsInChildren<Transform>(true)) t.gameObject.layer=2;
+            if(id=="potion") SplitCork(root);
+            return PrefabUtility.SaveAsPrefabAsset(root,Folder+"/"+id+"Held.prefab");
+        }
+        finally {UnityEngine.Object.DestroyImmediate(root);}
+    }
+    static void SplitCork(GameObject root)
+    {
+        var filter=root.GetComponent<MeshFilter>();var source=filter.sharedMesh;var vertices=source.vertices;
+        var body=UnityEngine.Object.Instantiate(source);var cork=UnityEngine.Object.Instantiate(source);
+        for(int submesh=0;submesh<source.subMeshCount;submesh++)
+        {
+            var triangles=source.GetTriangles(submesh);var b=new System.Collections.Generic.List<int>();var c=new System.Collections.Generic.List<int>();
+            for(int i=0;i<triangles.Length;i+=3)
+            {
+                bool cap=vertices[triangles[i]].y>=.1749f && vertices[triangles[i+1]].y>=.1749f && vertices[triangles[i+2]].y>=.1749f;
+                var list=cap?c:b;list.Add(triangles[i]);list.Add(triangles[i+1]);list.Add(triangles[i+2]);
+            }
+            body.SetTriangles(b,submesh);cork.SetTriangles(c,submesh);
+        }
+        body.RecalculateBounds();cork.RecalculateBounds();filter.sharedMesh=SaveMesh(body,"FlaskBody");
+        var go=new GameObject("Cork",typeof(MeshFilter),typeof(MeshRenderer));go.transform.SetParent(root.transform,false);go.layer=2;
+        go.GetComponent<MeshFilter>().sharedMesh=SaveMesh(cork,"FlaskCork");
+        go.GetComponent<MeshRenderer>().sharedMaterials=root.GetComponent<MeshRenderer>().sharedMaterials;
+    }
+    static Mesh SaveMesh(Mesh mesh,string name)
+    {
+        string path=Folder+"/"+name+".asset";mesh.name=name;var existing=AssetDatabase.LoadAssetAtPath<Mesh>(path);
+        if(existing==null) {AssetDatabase.CreateAsset(mesh,path);return mesh;}
+        EditorUtility.CopySerialized(mesh,existing);EditorUtility.SetDirty(existing);UnityEngine.Object.DestroyImmediate(mesh);return existing;
+    }
+    static AnimationClip Clip(string name,float[] times,Vector3[] right,Vector3[] euler=null,Vector3[] left=null)
+    {
+        string path=Folder+"/"+name+".anim";
+        var clip=AssetDatabase.LoadAssetAtPath<AnimationClip>(path);
+        if(clip==null) {clip=new AnimationClip();AssetDatabase.CreateAsset(clip,path);} else clip.ClearCurves();
+        clip.frameRate=60f;
+        Curves(clip,"RightHand","m_LocalPosition",times,right,false);
+        Curves(clip,"LeftHand","m_LocalPosition",times,left??times.Select(_=>L).ToArray(),false);
+        Rotations(clip,"RightHand",times,euler??times.Select(_=>RE).ToArray());
+        Rotations(clip,"LeftHand",times,times.Select(_=>LE).ToArray());
+        clip.EnsureQuaternionContinuity();EditorUtility.SetDirty(clip);return clip;
+    }
+    static Vector3 Tilt(float degrees) => (Quaternion.Euler(degrees,0,0)*Quaternion.Euler(RE)).eulerAngles;
+    static void Rotations(AnimationClip clip,string path,float[] times,Vector3[] euler)
+    {
+        var rotations=euler.Select(Quaternion.Euler).ToArray();
+        for(int axis=0;axis<4;axis++)
+        {
+            int a=axis;var curve=new AnimationCurve(times.Select((t,i)=>new Keyframe(t,rotations[i][a])).ToArray());
+            AnimationUtility.SetEditorCurve(clip,EditorCurveBinding.FloatCurve(path,typeof(Transform),"m_LocalRotation."+"xyzw"[axis]),curve);
+        }
+    }
+    static void Curves(AnimationClip clip,string path,string property,float[] times,Vector3[] values,bool unused)
+    {
+        for(int axis=0;axis<3;axis++)
+        {
+            int a=axis;var curve=new AnimationCurve(times.Select((t,i)=>new Keyframe(t,values[i][a])).ToArray());
+            AnimationUtility.SetEditorCurve(clip,EditorCurveBinding.FloatCurve(path,typeof(Transform),property+"."+"xyz"[axis]),curve);
+        }
+    }
+}

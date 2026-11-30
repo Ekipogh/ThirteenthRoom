@@ -9,6 +9,7 @@ public class PlayerItemController : MonoBehaviour
     PlayerInteractor _interactor;
     PlayerController _player;
     PlayerAudioManager _audio;
+    PlayerHandController _hands;
     GameManager _manager;
     float _nextShot;
     CursorLockMode _previousLock;
@@ -25,6 +26,7 @@ public class PlayerItemController : MonoBehaviour
     {
         _interactor = GetComponent<PlayerInteractor>();
         _player = GetComponent<PlayerController>();
+        _hands = GetComponent<PlayerHandController>();
     }
     void Start()
     {
@@ -43,6 +45,8 @@ public class PlayerItemController : MonoBehaviour
         IsInventoryOpen = open;
         if (open)
         {
+            _hands?.Cancel();
+            _audio?.StopItemSounds();
             _previousLock = Cursor.lockState;
             _previousCursorVisible = Cursor.visible;
             _player.SetInventoryInputBlocked(true);
@@ -62,7 +66,7 @@ public class PlayerItemController : MonoBehaviour
     void Update()
     {
         if (Slots == null) return;
-        if (!GameplayActive) { _audio?.StopItemSounds(); SetInventoryOpen(false); return; }
+        if (!GameplayActive || Time.timeScale <= 0f) { _hands?.Cancel(); _audio?.StopItemSounds(); SetInventoryOpen(false); return; }
         if (!string.IsNullOrEmpty(Feedback) && Time.unscaledTime >= _feedbackUntil) { Feedback = ""; Notify(); }
         var keyboard = Keyboard.current;
         if (keyboard != null)
@@ -81,15 +85,29 @@ public class PlayerItemController : MonoBehaviour
     public bool TryReload()
     {
         if (!CanUse(out var entry) || entry.Definition.UseEffect != ItemUseEffect.Gun) return false;
+        var item = entry.Definition;
+        if (Inventory.LoadedRounds(item) >= item.MagazineCapacity) { ShowFeedback("Already loaded"); return false; }
+        if (Inventory.Quantity(item.Ammunition) <= 0) { ShowFeedback("No ammunition"); return false; }
+        var profile = item.HandPresentation;
+        if (_hands != null && profile != null && profile.Reload != null)
+            return _hands.TryItemAction(PlayerHandController.HandAction.Reload, profile.Reload, profile.ReloadEffectTime, () => CommitReload(entry));
+        return CommitReload(entry);
+    }
+    bool CommitReload(InventoryEntry entry)
+    {
+        if (!CanCommit(entry)) return false;
         int loaded = Inventory.Reload(entry.Definition);
         if (loaded > 0) _audio?.PlayWeaponReload(entry.Definition.ReloadSound);
-        ShowFeedback(loaded > 0 ? "Reloaded" : Inventory.LoadedRounds(entry.Definition) >= entry.Definition.MagazineCapacity ? "Already loaded" : "No ammunition");
+        ShowFeedback(loaded > 0 ? "Reloaded" : "Cannot reload");
         return loaded > 0;
     }
+    bool CanCommit(InventoryEntry entry) => isActiveAndEnabled && GameplayActive && !IsInventoryOpen && Time.timeScale > 0f &&
+        Slots?.Selected is InventoryEntry selected && selected.Equals(entry) && Inventory.Quantity(entry) > 0;
     bool CanUse(out InventoryEntry entry)
     {
         entry = Slots?.Selected ?? default;
-        return isActiveAndEnabled && GameplayActive && !IsInventoryOpen && Slots?.Selected != null && Inventory.Quantity(entry) > 0 && !entry.IsInstance;
+        return isActiveAndEnabled && GameplayActive && !IsInventoryOpen && Time.timeScale > 0f &&
+            (_hands == null || !_hands.IsBusy) && Slots?.Selected != null && Inventory.Quantity(entry) > 0 && !entry.IsInstance;
     }
     public bool TryUseSelected()
     {
@@ -97,17 +115,19 @@ public class PlayerItemController : MonoBehaviour
         var item = entry.Definition;
         if (item.UseEffect == ItemUseEffect.StaminaPotion)
         {
-            if (!_player.RestoreStamina(item.StaminaRestored)) { ShowFeedback("Stamina is full"); return false; }
-            Inventory.RemoveItem(item);
-            PlayUseFeedback(item);
-            ShowFeedback("Stamina restored");
-            return true;
+            if (_player.Stamina >= 100f || !float.IsFinite(item.StaminaRestored) || item.StaminaRestored <= 0f) { ShowFeedback("Stamina is full"); return false; }
+            var profile = item.HandPresentation;
+            if (_hands != null && profile != null && profile.Use != null)
+                return _hands.TryItemAction(PlayerHandController.HandAction.Use, profile.Use, profile.UseEffectTime, () => CommitPotion(entry));
+            return CommitPotion(entry);
         }
         if (item.UseEffect != ItemUseEffect.Gun || Time.time < _nextShot) return false;
         var camera = _player.PlayerCamera;
         if (camera == null) return false;
         if (!Inventory.ConsumeLoadedRound(item)) { ShowFeedback("Empty - press R to reload"); return false; }
         _nextShot = Time.time + Mathf.Max(0f, item.ShotCooldown);
+        if (_hands != null && item.HandPresentation != null && item.HandPresentation.Use != null)
+            _hands.TryItemAction(PlayerHandController.HandAction.Fire, item.HandPresentation.Use, 0f, null);
         PlayUseFeedback(item);
         var ray = new Ray(camera.transform.position, camera.transform.forward);
         var hits = Physics.RaycastAll(ray, Mathf.Max(0f, item.ShotRange), ~0, QueryTriggerInteraction.Collide);
@@ -125,13 +145,19 @@ public class PlayerItemController : MonoBehaviour
         ShowFeedback("Shot fired");
         return true;
     }
+    bool CommitPotion(InventoryEntry entry)
+    {
+        if (!CanCommit(entry) || !_player.RestoreStamina(entry.Definition.StaminaRestored)) return false;
+        Inventory.RemoveItem(entry.Definition);
+        PlayUseFeedback(entry.Definition); ShowFeedback("Stamina restored"); return true;
+    }
     void PlayUseFeedback(ItemDefinition item)
     {
         _audio?.PlayItemUseSound(item.UseSound);
         if (item.UseAgitation != null) _manager?.ReportAgitation(transform.position, item.UseAgitation);
     }
     void ShowFeedback(string message) { Feedback = message; _feedbackUntil = Time.unscaledTime + 1.8f; Notify(); }
-    void OnDisable() { _audio?.StopItemSounds(); if (IsInventoryOpen) SetInventoryOpen(false); }
+    void OnDisable() { _hands?.Cancel(); _audio?.StopItemSounds(); if (IsInventoryOpen) SetInventoryOpen(false); }
     void OnDestroy()
     {
         if (Slots != null) { Slots.Changed -= Notify; Slots.Dispose(); }

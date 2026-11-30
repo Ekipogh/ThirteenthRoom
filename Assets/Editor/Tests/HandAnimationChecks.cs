@@ -1,0 +1,177 @@
+#if UNITY_EDITOR
+using System;
+using System.Collections;
+using System.Linq;
+using System.Reflection;
+using UnityEditor;
+using UnityEngine;
+
+public static class HandAnimationChecks
+{
+    const BindingFlags Private = BindingFlags.Instance | BindingFlags.NonPublic;
+    static void Set(object owner,string name,object value) => owner.GetType().GetField(name,Private).SetValue(owner,value);
+    static void Call(object owner,string name,params object[] args) => owner.GetType().GetMethod(name,Private).Invoke(owner,args);
+    static void Check(bool value,string message) {if(!value) throw new Exception(message);}
+    static ItemDefinition Load(string name) => AssetDatabase.LoadAssetAtPath<ItemDefinition>("Assets/SOInstances/ItemDefinitions/"+name+".asset");
+    sealed class Fixture : IDisposable
+    {
+        public readonly GameObject Root=new GameObject("Hands fixture");
+        public readonly GameManager Manager;
+        public readonly PlayerItemController Items;
+        public readonly PlayerController Player;
+        public readonly PlayerHandController Hands;
+        public readonly PlayerInteractor Interactor;
+        public readonly ItemDefinition Potion=Load("PotionDefenition"),Gun=Load("GunDefiniton");
+        public Fixture()
+        {
+            var manager=new GameObject("Manager");manager.transform.SetParent(Root.transform);
+            Manager=manager.AddComponent<GameManager>();Manager.enabled=false;
+            var p=UnityEngine.Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Player.prefab"),new Vector3(36000,0,36000),Quaternion.identity,Root.transform);
+            Player=p.GetComponent<PlayerController>();Player.enabled=false;Player.PlayerCamera.enabled=false;
+            Interactor=p.GetComponent<PlayerInteractor>();Interactor.enabled=false;
+            p.GetComponent<UnityEngine.InputSystem.PlayerInput>().enabled=false;
+            p.GetComponent<InventoryUI>().enabled=false;
+            Items=p.GetComponent<PlayerItemController>();Hands=p.GetComponent<PlayerHandController>();
+            foreach(var audio in p.GetComponentsInChildren<AudioSource>(true)) audio.Stop();
+            Cursor.lockState=CursorLockMode.None;
+        }
+        public void Ready()
+        {
+            Set(Items,"_manager",Manager);Set(Player,"_stamina",0f);
+            Items.Inventory.AddItem(Potion);Items.Inventory.AddItem(Gun);Items.Inventory.AddItems(Gun.Ammunition,12);
+            Items.Slots.Assign(0,new InventoryEntry(Potion));Items.Slots.Assign(1,new InventoryEntry(Gun));
+        }
+        public void Dispose() {Time.timeScale=1f;Items.SetInventoryOpen(false);UnityEngine.Object.DestroyImmediate(Root);}
+    }
+    public static IEnumerator DrinkingAndFinalFlask()
+    {
+        using(var f=new Fixture())
+        {
+            yield return null;f.Ready();yield return null;
+            Check(f.Hands.HeldVisual!=null,"Selected potion is visible in hand");
+            Check(f.Items.TryUseSelected(),"Drink starts");
+            Check(!f.Items.TryUseSelected() && !f.Items.TryReload(),"Overlapping actions are rejected");
+            yield return new WaitForSeconds(.4f);
+            Check(f.Player.Stamina==0 && f.Items.Inventory.Quantity(f.Potion)==1,"No effect before drinking contact");
+            yield return new WaitForSeconds(.6f);
+            Check(f.Player.Stamina==50 && f.Items.Inventory.Quantity(f.Potion)==0,"Contact applies exactly one restoration and consumes one");
+            Check(f.Items.Slots.Selected==null && f.Hands.HeldVisual!=null && f.Hands.HeldVisual.activeSelf,"Final consumed flask remains through the animation");
+            Check(!f.Hands.HeldVisual.transform.Find("Cork").gameObject.activeSelf,"Drinking opens the flask");
+            yield return new WaitForSeconds(.85f);
+            Check(!f.Hands.IsBusy && f.Hands.HeldVisual==null && f.Player.Stamina==50,"Animation finishes without duplicated effects or a stale flask");
+        }
+    }
+    public static IEnumerator CancellationAndCommittedEffects()
+    {
+        using(var f=new Fixture())
+        {
+            yield return null;f.Ready();f.Items.Inventory.AddItem(f.Potion);
+            Check(f.Items.TryUseSelected(),"First drink starts");
+            yield return new WaitForSeconds(.2f);f.Items.Slots.Select(1);
+            yield return new WaitForSeconds(1f);
+            Check(f.Player.Stamina==0 && f.Items.Inventory.Quantity(f.Potion)==2,"Switch cancels before contact");
+            f.Items.Slots.Select(0);Check(f.Items.TryUseSelected(),"Second drink starts");
+            yield return new WaitForSeconds(1f);f.Items.Slots.Select(1);
+            Check(f.Player.Stamina==50 && f.Items.Inventory.Quantity(f.Potion)==1,"Switch after contact retains committed effect");
+            f.Items.Slots.Select(0);Check(f.Items.TryUseSelected(),"Third drink starts");f.Items.SetInventoryOpen(true);
+            yield return new WaitForSeconds(1f);
+            Check(f.Player.Stamina==50 && f.Items.Inventory.Quantity(f.Potion)==1 && !f.Hands.IsBusy,"Inventory cancels without delayed effect");
+        }
+    }
+    public static IEnumerator ReloadTimingAndRevalidation()
+    {
+        using(var f=new Fixture())
+        {
+            yield return null;f.Ready();f.Items.Slots.Select(1);
+            Check(f.Items.TryReload() && !f.Items.TryUseSelected(),"Reload starts and blocks firing");
+            yield return new WaitForSeconds(.4f);
+            Check(f.Items.Inventory.LoadedRounds(f.Gun)==0 && f.Items.Inventory.Quantity(f.Gun.Ammunition)==12,"Reload waits for insertion");
+            f.Items.Inventory.RemoveItems(f.Gun.Ammunition,10);
+            yield return new WaitForSeconds(.85f);
+            Check(f.Items.Inventory.LoadedRounds(f.Gun)==2 && f.Items.Inventory.Quantity(f.Gun.Ammunition)==0,"Contact revalidates reserve and supports partial loading");
+            var animator=f.Player.GetComponentInChildren<Animator>();
+            foreach(var bone in new[]{HumanBodyBones.LeftHand,HumanBodyBones.RightHand})
+            {
+                var point=f.Player.PlayerCamera.WorldToViewportPoint(animator.GetBoneTransform(bone).position);
+                Check(point.z>0 && point.x>0 && point.x<1 && point.y>0 && point.y<1,"Reload hand remains visible: "+bone+" "+point);
+            }
+            yield return new WaitForSeconds(.7f);
+            Check(f.Items.TryUseSelected() && f.Items.Inventory.LoadedRounds(f.Gun)==1,"Fire is immediate and consumes one loaded round");
+            Check(!f.Items.TryUseSelected(),"Repeated firing respects existing cooldown");
+        }
+    }
+    public static IEnumerator PauseDisableAndFailedUse()
+    {
+        using(var f=new Fixture())
+        {
+            yield return null;f.Ready();Set(f.Player,"_stamina",100f);
+            Check(!f.Items.TryUseSelected() && !f.Hands.IsBusy,"Full stamina does not animate or consume");
+            Set(f.Player,"_stamina",0f);Check(f.Items.TryUseSelected(),"Drink starts before pause");
+            f.Manager.currentState=GameState.Paused;yield return null;f.Manager.currentState=GameState.Playing;
+            yield return new WaitForSeconds(1f);
+            Check(f.Player.Stamina==0 && f.Items.Inventory.Quantity(f.Potion)==1,"Paused action never commits after resume");
+            Check(f.Items.TryUseSelected(),"Drink starts before disable");f.Items.enabled=false;
+            yield return new WaitForSeconds(1f);f.Items.enabled=true;
+            Check(f.Player.Stamina==0 && !f.Hands.IsBusy,"Disable clears pending callback");
+            Check(f.Items.TryUseSelected(),"Drink starts before resource revalidation");Set(f.Player,"_stamina",100f);
+            yield return new WaitForSeconds(1.8f);
+            Check(f.Items.Inventory.Quantity(f.Potion)==1,"Stamina becoming full before contact preserves potion");
+        }
+    }
+    public static IEnumerator WorldInteractionLifecycle()
+    {
+        using(var f=new Fixture())
+        {
+            yield return null;f.Ready();yield return null;
+            var camera=f.Player.PlayerCamera.transform;
+            Set(f.Interactor,"headTransform",camera);
+            var prompt=new GameObject("Prompt").AddComponent<TMPro.TextMeshProUGUI>();prompt.transform.SetParent(f.Root.transform);
+            Set(f.Interactor,"interactionPrompt",prompt);
+            var target=GameObject.CreatePrimitive(PrimitiveType.Cube);target.transform.SetParent(f.Root.transform);
+            target.transform.position=camera.position+camera.forward*1.5f;
+            var lab=target.AddComponent<LabDeskInteractable>();Set(lab,"berryDef",Load("FruitDefenition"));Set(lab,"potionDef",f.Potion);Set(lab,"_interactionTime",.15f);
+            f.Items.Inventory.AddItem(Load("FruitDefenition"));Physics.SyncTransforms();
+            Set(f.Interactor,"_isInteractPressed",true);Call(f.Interactor,"PerformPressedInteraction");
+            Check(f.Hands.IsBusy && lab.IsHoldActive(f.Interactor),"Validated ray starts the hold and hands");
+            Check(!f.Items.TryUseSelected(),"Hold blocks item use");
+            float until=Time.time+.35f;
+            while(Time.time<until) {Call(f.Interactor,"UpdateHeldInteraction");yield return null;}
+            Check(!lab.IsHoldActive(f.Interactor) && f.Items.Inventory.Quantity(f.Potion)==2,"Lab hold completes once");
+            Check(f.Hands.CurrentAction!=PlayerHandController.HandAction.HoldLoop,"Completion exits work loop while E remains held");
+            Call(f.Interactor,"EndHeldInteraction");yield return new WaitForSeconds(.35f);
+            Check(f.Hands.HeldVisual!=null && f.Hands.HeldVisual.activeSelf,"Held item restores after working");
+            f.Items.Inventory.AddItem(Load("FruitDefenition"));Set(lab,"_interactionTime",5f);
+            Set(f.Interactor,"_isInteractPressed",true);Call(f.Interactor,"PerformPressedInteraction");
+            yield return new WaitForSeconds(.3f);
+            target.transform.position+=camera.right*20;Physics.SyncTransforms();Call(f.Interactor,"CheckForInteractables");Call(f.Interactor,"UpdateHeldInteraction");
+            Check(!lab.IsHoldActive(f.Interactor),"Losing target cancels actual hold");
+            yield return new WaitForSeconds(.35f);
+            UnityEngine.Object.DestroyImmediate(lab);
+            target.transform.position=camera.position+camera.forward*1.5f;
+            var pickup=target.AddComponent<ItemPickup>();Set(pickup,"itemDefinition",f.Gun);Physics.SyncTransforms();
+            Call(f.Interactor,"PerformPressedInteraction");
+            Check(f.Items.Inventory.Quantity(f.Gun)==2 && f.Hands.CurrentAction==PlayerHandController.HandAction.Press,"Actual pickup plays a press gesture");
+        }
+    }
+    public static IEnumerator HUDAndRig()
+    {
+        using(var f=new Fixture())
+        {
+            yield return null;f.Ready();
+            var ui=f.Player.GetComponent<InventoryUI>();ui.enabled=true;
+            yield return new WaitForSeconds(.5f);
+            Check(ui.CanvasRect.Find("SelectedItem")==null,"Selected-item HUD card is removed");
+            f.Items.SetInventoryOpen(true);yield return null;
+            Check(ui.InventoryPanel.Find("ActiveSlot9")!=null && ui.IsOpen,"Inventory shortcut assignments remain available");
+            f.Items.SetInventoryOpen(false);yield return new WaitForSeconds(.3f);
+            var animator=f.Player.GetComponentInChildren<Animator>();
+            var hand=animator.GetBoneTransform(HumanBodyBones.RightHand);
+            var point=f.Player.PlayerCamera.WorldToViewportPoint(hand.position);
+            Check(point.z>0 && point.x>0 && point.x<1 && point.y>0 && point.y<1,"Actual character hand is within the first-person view: "+point);
+            Check(f.Hands.HeldVisual.GetComponentsInChildren<Collider>(true).All(c=>!c.enabled),"Held visuals cannot obstruct targeting");
+            foreach(var guid in AssetDatabase.FindAssets("t:ItemDefinition",new[]{"Assets/SOInstances/ItemDefinitions"}))
+                Check(AssetDatabase.LoadAssetAtPath<ItemDefinition>(AssetDatabase.GUIDToAssetPath(guid)).HandPresentation?.HeldPrefab!=null,"Every current item has a held visual");
+        }
+    }
+}
+#endif

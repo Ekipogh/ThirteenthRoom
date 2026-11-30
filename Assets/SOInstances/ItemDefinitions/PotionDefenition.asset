@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ItemDefinition
   ItemId: potion
   DisplayName: Potion
-  InventoryDetail:
+  InventoryDetail: 
   ItemIcon: {fileID: 21300000, guid: c07b0753ecc26e749b2cb6e9a651fc33, type: 3}
   Category: 2
   IsUnique: 0
@@ -28,5 +28,6 @@ MonoBehaviour:
   ShotCooldown: 0.5
   StunSeconds: 3
   ReloadSound: {fileID: 0}
+  HandPresentation: {fileID: 11400000, guid: 49eedda422f563c48a8fb7bb4e3d4132, type: 2}
   UseSound: {fileID: 8300000, guid: df2fbfa749c05644e8eb49fa995bd800, type: 3}
   UseAgitation: {fileID: 0}

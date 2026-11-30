@@ -28,5 +28,6 @@ MonoBehaviour:
   ShotCooldown: 0.5
   StunSeconds: 3
   ReloadSound: {fileID: 0}
+  HandPresentation: {fileID: 11400000, guid: 540ca1fa706804b4aa147c24745a0369, type: 2}
   UseSound: {fileID: 0}
   UseAgitation: {fileID: 0}

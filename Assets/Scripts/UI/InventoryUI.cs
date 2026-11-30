@@ -18,9 +18,9 @@ public class InventoryUI : MonoBehaviour
     [SerializeField, Range(0f, .6f)] float backgroundDimming = .18f;
     PlayerItemController _owner;
     InventoryBackgroundBlur _blur;
-    RectTransform _canvas, _overlay, _content, _viewport, _hud;
-    TextMeshProUGUI _empty, _hudTitle, _hudCount, _hudHelp, _feedback, _slotHint;
-    Image _hudIcon, _dragIcon, _dim;
+    RectTransform _canvas, _overlay, _content, _viewport;
+    TextMeshProUGUI _empty, _feedback, _slotHint;
+    Image _dragIcon, _dim;
     readonly List<InventoryCellUI> _cells = new();
     readonly List<InventoryCellUI> _slots = new();
     bool _dirty = true, _gridDirty = true, _wasActive = true;
@@ -80,14 +80,6 @@ public class InventoryUI : MonoBehaviour
             foreach (var old in events.GetComponents<BaseInputModule>()) old.enabled = false;
             events.gameObject.AddComponent<InputSystemUIInputModule>();
         }
-
-        _hud = Rect("SelectedItem", _canvas, Vector2.zero, new Vector2(32, 36), new Vector2(330, 112));
-        Background(_hud, new Color(.065f, .075f, .078f, .98f), false);
-        Background(Rect("Accent", _hud, Vector2.zero, Vector2.zero, new Vector2(3, 112)), AccentColor, false);
-        _hudIcon = Icon(Rect("Icon", _hud, Vector2.zero, new Vector2(18, 30), new Vector2(64, 64)));
-        _hudTitle = Label("Item", _hud, new Vector2(98, 72), new Vector2(216, 34), 22);
-        _hudCount = Label("Quantity", _hud, new Vector2(98, 48), new Vector2(216, 24), 20);
-        _hudHelp = Label("Controls", _hud, new Vector2(18, 10), new Vector2(300, 20), 16);
 
         _overlay = Stretch("InventoryOverlay", _canvas, Vector2.zero, Vector2.zero);
         _dim = Background(_overlay, new Color(0, 0, 0, backgroundDimming), true);
@@ -164,7 +156,6 @@ public class InventoryUI : MonoBehaviour
         _dirty = false;
         _overlay.gameObject.SetActive(IsOpen);
         _dim.color = new Color(0, 0, 0, backgroundDimming);
-        _hud.gameObject.SetActive(_owner.GameplayActive && !IsOpen);
         _feedback.gameObject.SetActive(_owner.GameplayActive && !IsOpen); _feedback.text = _owner.Feedback ?? "";
         if (!IsOpen) EndDrag();
         if (_gridDirty && _dragEntry == null)
@@ -175,35 +166,35 @@ public class InventoryUI : MonoBehaviour
             foreach (var entry in _owner.Inventory.Entries)
             {
                 var cell = CreateCell("InventoryItem", _content, Vector2.zero, new Vector2(412, RowHeight));
-                cell.Initialize(this, -1); cell.Bind(entry, _owner.Inventory.Quantity(entry), false, _owner.Inventory.GetInventoryDetail(entry)); _cells.Add(cell);
+                cell.Initialize(this, -1); cell.Bind(entry, _owner.Inventory.Quantity(entry), false, ItemDetail(entry)); _cells.Add(cell);
             }
             UpdateContentHeight(); _empty.gameObject.SetActive(_cells.Count == 0);
         }
         foreach (var cell in _cells)
         {
             var entry = cell.Entry.Value;
-            cell.Bind(entry, _owner.Inventory.Quantity(entry), _owner.Slots.Selected.HasValue && _owner.Slots.Selected.Value.Equals(entry), _owner.Inventory.GetInventoryDetail(entry));
+            cell.Bind(entry, _owner.Inventory.Quantity(entry), _owner.Slots.Selected.HasValue && _owner.Slots.Selected.Value.Equals(entry), ItemDetail(entry));
         }
         for (int i = 0; i < _slots.Count; i++)
         {
             var entry = _owner.Slots[i];
-            _slots[i].Bind(entry, entry.HasValue ? _owner.Inventory.Quantity(entry.Value) : 0, i == _owner.Slots.SelectedIndex, entry.HasValue ? _owner.Inventory.GetInventoryDetail(entry.Value) : null);
+            _slots[i].Bind(entry, entry.HasValue ? _owner.Inventory.Quantity(entry.Value) : 0, i == _owner.Slots.SelectedIndex, entry.HasValue ? ItemDetail(entry.Value) : null);
         }
         if (_hintEntry.HasValue && _owner.Inventory.Quantity(_hintEntry.Value) == 0) ShowSlotHint(null);
-        var selected = _owner.Slots.Selected; var definition = selected?.Definition;
-        _hudIcon.sprite = definition != null ? definition.ItemIcon : null; _hudIcon.enabled = _hudIcon.sprite != null;
-        _hudTitle.text = $"{_owner.Slots.SelectedIndex + 1}  {(definition != null ? definition.DisplayName : "Empty slot")}";
-        _hudCount.text = definition == null ? "No item assigned" : definition.UseEffect == ItemUseEffect.Gun
-            ? $"{_owner.Inventory.LoadedRounds(definition)} / {definition.MagazineCapacity}   |   {_owner.Inventory.Quantity(definition.Ammunition)} reserve" : $"x{_owner.Inventory.Quantity(selected.Value)}";
-        _hudHelp.text = definition != null && definition.UseEffect == ItemUseEffect.Gun ? "LMB fire   /   R reload   /   I inventory"
-            : definition != null && definition.UseEffect == ItemUseEffect.StaminaPotion ? "LMB drink   /   I inventory" : "I / Tab inventory   /   1-9 select";
     }
     public void ShowSlotHint(InventoryEntry? entry)
     {
         _hintEntry = entry;
         if (_slotHint == null) return;
-        string detail = entry.HasValue ? _owner.Inventory.GetInventoryDetail(entry.Value) : null;
+        string detail = entry.HasValue ? ItemDetail(entry.Value) : null;
         _slotHint.text = entry.HasValue ? entry.Value.Definition.DisplayName + (string.IsNullOrWhiteSpace(detail) ? "" : "   /   " + detail) : "DRAG TO EQUIP    /    RIGHT CLICK TO CLEAR";
+    }
+    string ItemDetail(InventoryEntry entry)
+    {
+        var item = entry.Definition;
+        if (item != null && item.UseEffect == ItemUseEffect.Gun)
+            return $"{_owner.Inventory.LoadedRounds(item)} / {item.MagazineCapacity} loaded   /   {_owner.Inventory.Quantity(item.Ammunition)} reserve";
+        return _owner.Inventory.GetInventoryDetail(entry);
     }
     public void SelectSlot(int slot) => _owner.Slots.Select(slot);
     public void ClearSlot(int slot) { _owner.Slots.Clear(slot); ShowSlotHint(null); }
