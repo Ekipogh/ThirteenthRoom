@@ -20,6 +20,7 @@ public static class BuildHands
         var loop=Clip("WorkLoop",new[]{0f,.3f,.6f,.9f,1.2f},new[]{new Vector3(.16f,-.09f,.28f),new Vector3(.16f,-.07f,.29f),new Vector3(.16f,-.09f,.28f),new Vector3(.16f,-.11f,.27f),new Vector3(.16f,-.09f,.28f)},null,
             new[]{new Vector3(-.16f,-.09f,.28f),new Vector3(-.16f,-.11f,.27f),new Vector3(-.16f,-.09f,.28f),new Vector3(-.16f,-.07f,.29f),new Vector3(-.16f,-.09f,.28f)});
         var end=Clip("WorkEnd",new[]{0f,.25f},new[]{new Vector3(.16f,-.09f,.28f),R},null,new[]{new Vector3(-.16f,-.09f,.28f),L});
+        FixInteractionRotations();
         var drink=Clip("Drink",new[]{0f,.3f,.65f,.9f,1.25f,1.65f},
             new[]{R,new Vector3(.13f,-.12f,.23f),new Vector3(.08f,-.09f,.19f),new Vector3(.06f,-.06f,.18f),new Vector3(.08f,-.09f,.19f),R},
             new[]{RE,RE,Tilt(-35),Tilt(-65),Tilt(-35),RE});
@@ -150,6 +151,30 @@ public static class BuildHands
         Rotations(clip,"RightHand",times,euler??times.Select(_=>RE).ToArray());
         Rotations(clip,"LeftHand",times,times.Select(_=>LE).ToArray());
         clip.EnsureQuaternionContinuity();EditorUtility.SetDirty(clip);return clip;
+    }
+    // Rotation-only repair: preserve clip positions, timing, item profiles and importer settings.
+    public static object FixInteractionRotations()
+    {
+        var player=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Player.prefab");
+        var animator=player.GetComponentInChildren<Animator>();
+        var right=NeutralReachRotation(animator,HumanBodyBones.RightHand,HumanBodyBones.RightLowerArm,player.transform.up);
+        var left=NeutralReachRotation(animator,HumanBodyBones.LeftHand,HumanBodyBones.LeftLowerArm,player.transform.up);
+        foreach(var name in new[]{"Reach","WorkStart","WorkLoop","WorkEnd"})
+        {
+            var clip=AssetDatabase.LoadAssetAtPath<AnimationClip>(Folder+"/"+name+".anim");
+            if(clip==null) throw new Exception("Missing interaction clip: "+name);
+            var times=new[]{0f,clip.length};
+            Rotations(clip,"RightHand",times,new[]{right.eulerAngles,right.eulerAngles});
+            Rotations(clip,"LeftHand",times,new[]{left.eulerAngles,left.eulerAngles});
+            clip.EnsureQuaternionContinuity();EditorUtility.SetDirty(clip);
+        }
+        AssetDatabase.SaveAssets();
+        return "Updated interaction wrists to the rig's neutral forward reach.";
+    }
+    static Quaternion NeutralReachRotation(Animator animator,HumanBodyBones handBone,HumanBodyBones forearmBone,Vector3 up)
+    {
+        var hand=animator.GetBoneTransform(handBone);var forearm=animator.GetBoneTransform(forearmBone);
+        return Quaternion.Inverse(Quaternion.LookRotation(hand.position-forearm.position,up))*hand.rotation;
     }
     static Vector3 Tilt(float degrees) => (Quaternion.Euler(degrees,0,0)*Quaternion.Euler(RE)).eulerAngles;
     static void Rotations(AnimationClip clip,string path,float[] times,Vector3[] euler)

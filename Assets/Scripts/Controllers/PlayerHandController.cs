@@ -7,6 +7,8 @@ public class PlayerHandController : MonoBehaviour
 {
     public AnimationClip Press, HoldStart, HoldLoop, HoldEnd;
     public float BlendSeconds = .14f;
+    [Tooltip("Maximum wrist deviation from the rig's neutral wrist during world interactions.")]
+    [Range(0f, 60f)] public float InteractionWristLimit = 30f;
     public enum HandAction { Idle, Press, HoldStart, HoldLoop, HoldEnd, Use, Reload, Fire }
     public HandAction CurrentAction { get; private set; }
     public bool IsBusy => CurrentAction != HandAction.Idle;
@@ -26,6 +28,8 @@ public class PlayerHandController : MonoBehaviour
     Quaternion _rightRotation = Quaternion.identity, _leftRotation = Quaternion.identity;
     Quaternion _rightGoalToBone = Quaternion.identity, _leftGoalToBone = Quaternion.identity;
     bool _rightCalibrated, _leftCalibrated;
+    Quaternion _rightNeutralWrist, _leftNeutralWrist;
+    float _interactionWristWeight;
     int _selectionIndex;
     bool _subscribed;
     float _itemVisibility = 1f;
@@ -46,6 +50,8 @@ public class PlayerHandController : MonoBehaviour
         {
             _right = _animator.GetBoneTransform(HumanBodyBones.RightHand);
             _left = _animator.GetBoneTransform(HumanBodyBones.LeftHand);
+            _rightNeutralWrist = _right.localRotation;
+            _leftNeutralWrist = _left.localRotation;
             _ikLayer = _animator.GetLayerIndex("Hands");
             var relay = _animator.GetComponent<PlayerHandIK>();
             if (relay == null) relay = _animator.gameObject.AddComponent<PlayerHandIK>();
@@ -166,6 +172,8 @@ public class PlayerHandController : MonoBehaviour
         if (_clip != null) _clip.SampleAnimation(_poseRoot.gameObject,
             CurrentAction == HandAction.HoldLoop ? Mathf.Repeat(ActionTime, Duration) : Mathf.Min(ActionTime, Duration));
         bool world = CurrentAction == HandAction.Press || CurrentAction == HandAction.HoldStart || CurrentAction == HandAction.HoldLoop || CurrentAction == HandAction.HoldEnd;
+        _interactionWristWeight = Mathf.MoveTowards(_interactionWristWeight, world ? 1f : 0f,
+            Time.deltaTime / Mathf.Max(.01f, BlendSeconds));
         // Lower the model out of view before the reach, then bring it back after release.
         _itemVisibility = Mathf.MoveTowards(_itemVisibility, world ? 0f : 1f, Time.deltaTime / .12f);
         if (HeldVisual != null)
@@ -223,6 +231,11 @@ public class PlayerHandController : MonoBehaviour
             }
         }
         float curl = Profile != null && HeldVisual != null && HeldVisual.activeSelf ? Profile.FingerCurl : .1f;
+        if (_interactionWristWeight > 0f)
+        {
+            LimitWrist(_right, _rightNeutralWrist, _rightWeight);
+            LimitWrist(_left, _leftNeutralWrist, _leftWeight);
+        }
         foreach (var bone in GripFingers)
         {
             var finger = _animator.GetBoneTransform(bone);
@@ -232,8 +245,14 @@ public class PlayerHandController : MonoBehaviour
     }
     void OnDisable()
     {
-        Cancel(); _rightWeight = _leftWeight = 0f;
+        Cancel(); _rightWeight = _leftWeight = _interactionWristWeight = 0f;
         if (HeldVisual != null) HeldVisual.SetActive(false);
+    }
+    void LimitWrist(Transform hand, Quaternion neutral, float handWeight)
+    {
+        if (hand == null || handWeight <= 0f) return;
+        var limited = Quaternion.RotateTowards(neutral, hand.localRotation, InteractionWristLimit);
+        hand.localRotation = Quaternion.Slerp(hand.localRotation, limited, _interactionWristWeight);
     }
     void OnDestroy()
     {

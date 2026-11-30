@@ -173,5 +173,43 @@ public static class HandAnimationChecks
                 Check(AssetDatabase.LoadAssetAtPath<ItemDefinition>(AssetDatabase.GUIDToAssetPath(guid)).HandPresentation?.HeldPrefab!=null,"Every current item has a held visual");
         }
     }
+    static void CheckWrists(Fixture f)
+    {
+        var rig=f.Player.GetComponentInChildren<Animator>();
+        var reference=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Player.prefab").GetComponentInChildren<Animator>();
+        foreach(bool right in new[]{true,false})
+        {
+            var handBone=right?HumanBodyBones.RightHand:HumanBodyBones.LeftHand;
+            var armBone=right?HumanBodyBones.RightLowerArm:HumanBodyBones.LeftLowerArm;
+            var hand=rig.GetBoneTransform(handBone);var arm=rig.GetBoneTransform(armBone);
+            var bindHand=reference.GetBoneTransform(handBone);var bindArm=reference.GetBoneTransform(armBone);
+            var fingerAxis=bindHand.InverseTransformDirection((bindHand.position-bindArm.position).normalized);
+            float bend=Vector3.Angle(hand.TransformDirection(fingerAxis),hand.position-arm.position);
+            Check(bend<=31f,"Interaction wrist follows forearm instead of hanging down: "+handBone+" bend="+bend);
+        }
+    }
+    public static IEnumerator InteractionWristOrientation()
+    {
+        using(var f=new Fixture())
+        {
+            yield return null;
+            Set(f.Items,"_manager",f.Manager);
+            // First action after spawning is an interaction, before any item grip can calibrate the wrists.
+            Check(f.Hands.TryWorldInteraction(null,false),"Cold press starts");
+            yield return new WaitForSeconds(.23f);CheckWrists(f);
+            yield return new WaitForSeconds(.35f);
+            Check(f.Hands.TryWorldInteraction(null,true),"Cold hold starts");
+            yield return new WaitForSeconds(.45f);CheckWrists(f);
+            // Exercise a different camera pitch while the work loop is active.
+            var head=f.Player.HeadJoint;var rotation=head.localRotation;head.localRotation=Quaternion.Euler(-35f,0,0);
+            yield return new WaitForSeconds(.2f);CheckWrists(f);head.localRotation=rotation;
+            f.Hands.EndWorldHold();yield return new WaitForSeconds(.4f);
+            f.Ready();f.Items.Slots.Select(1);yield return new WaitForSeconds(.3f);
+            Check(f.Hands.TryWorldInteraction(null,true),"Hold after gun grip starts");
+            yield return new WaitForSeconds(.45f);CheckWrists(f);
+            f.Hands.EndWorldHold();yield return new WaitForSeconds(.45f);
+            Check(f.Hands.HeldVisual!=null && f.Hands.HeldVisual.activeSelf && !f.Hands.IsBusy,"Gun grip restores after neutral interaction wrists");
+        }
+    }
 }
 #endif

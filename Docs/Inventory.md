@@ -81,13 +81,15 @@ Existing safe geometry still emits negative-scale BoxCollider warnings during ma
 
 ## Hand animations
 
+For step-by-step editing and model preview instructions, see [Creating and editing animations](AnimationGuide.md).
+
 `PlayerHandController` and `PlayerHandIK` animate the existing humanoid arms through an arm-only IK layer on a player-owned copy of the locomotion controller. The imported locomotion asset is unchanged. The wrist axes are calibrated to the character avatar; the player camera and body remain in use. Held models have no pickup scripts or physics colliders.
 
 All seven current item definitions have a `HandPresentation` profile in `Assets/PlayerHands`. Profiles specify a visual-only prefab, attachment transform, finger curl, grip clip, use/reload clips, and effect times. To add a differently animated item, assign a new profile and an appropriate gameplay use effect. Items without a profile keep the existing immediate-use fallback.
 
 Clips animate `RightHand` and `LeftHand` transforms on the hand-target proxy in camera-relative character metres, using local position and quaternion rotation curves. They do not sample over the character Animator. `Tools/BuildPlayerHands.cs` can re-author the initial assets with Pipeline `script run --entry BuildHands.Build`; this deliberately resets profile and clip tuning.
 
-Press interactions use a shared reach. Held interactions use work-start, looping-work, and work-end clips. Optional `InteractionHandAnimation` components override these per object. Stateful holds implement `IHoldInteractionState` so the gesture can end on completion or failed requirements, while the interaction still requires releasing E before retrying. The laboratory and piano implement this contract.
+World-interaction rotation clips use neutral forward-reaching wrists derived from the rig, separately from item grips. `InteractionWristLimit` limits wrist deviation from the bind wrist to 30 degrees while interacting, with a blended return afterward. The `InteractionWristOrientation` Play Mode regression checks wrist/forearm alignment on cold starts, holds, camera pitch changes, and transitions from gun grips. Press interactions use a shared reach. Held interactions use work-start, looping-work, and work-end clips. Optional `InteractionHandAnimation` components override these per object. Stateful holds implement `IHoldInteractionState` so the gesture can end on completion or failed requirements, while the interaction still requires releasing E before retrying. The laboratory and piano implement this contract.
 
 The flask opens at 0.3 seconds through an optional removable-cap path on its presentation profile. The held flask body and cork meshes are derived assets; the imported model is unchanged. Drinking restores stamina and consumes one potion at 0.9 seconds in the 1.65-second clip. Reload transfers available rounds once at 1.1 seconds in the 1.75-second clip. Sounds and agitation occur with successful effects. Fire remains immediate, with a 0.28-second recoil animation and the existing 0.5-second shot cooldown. Full stamina, empty ammunition, and failed revalidation cannot consume resources or emit use feedback.
 
