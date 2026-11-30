@@ -41,7 +41,7 @@ public class RitualInteractable : MonoBehaviour, IHoldInteractable, IScoreReceiv
     private float _deactivateTimer = 0f;
     private readonly float _deactivateInterval = 5f; // Check every 5 seconds
 
-    private readonly int _scorePerRitual = 100;
+    [SerializeField] private int _scorePerRitual = 100;
 
     void Update()
     {

@@ -497,7 +497,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PianoInteractable
   scoreManager: {fileID: 0}
   pianoSong: {fileID: 8232501253377211712}
-  scoreReward: 100
+  scoreReward: 500
   agitationEmitter: {fileID: -5287115339667392515}
 --- !u!114 &-5287115339667392515
 MonoBehaviour:

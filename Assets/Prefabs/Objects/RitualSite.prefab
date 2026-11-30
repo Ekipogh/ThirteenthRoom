@@ -662,6 +662,7 @@ MonoBehaviour:
   - {fileID: 2990434799361785474}
   ritualAudioSource: {fileID: 2667440511392063805}
   scoreManager: {fileID: 0}
+  _scorePerRitual: 25
 --- !u!82 &5753005375394312530
 AudioSource:
   m_ObjectHideFlags: 0

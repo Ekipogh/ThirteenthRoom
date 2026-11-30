@@ -75,7 +75,8 @@ public class SafeInteractable : MonoBehaviour, IInteractable
 
     public void Interact(PlayerInteractor playerInteractor)
     {
-        bool hasKey = playerInteractor.Inventory.HasInstanceItem(safeKeyItem.ItemDefinition, requiredItemId);
+        var safeKeyDef = safeKeyItem.ItemDefinition;
+        bool hasKey = playerInteractor.Inventory.HasInstanceItem(safeKeyDef, requiredItemId);
         if (!hasKey || safeDoor == null || _isOpening || _isOpened)
         {
             return;
@@ -87,6 +88,7 @@ public class SafeInteractable : MonoBehaviour, IInteractable
         {
             AudioSource.PlayClipAtPoint(openSound, transform.position);
         }
+        playerInteractor.Inventory.RemoveInstanceItem(safeKeyDef, safeKeyItem.targetID);
     }
 
     void Update()

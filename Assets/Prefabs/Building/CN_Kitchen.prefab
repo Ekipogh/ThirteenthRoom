@@ -168,6 +168,7 @@ MonoBehaviour:
   itemSpawnPointsParent: {fileID: 0}
   lightObjectsParent: {fileID: 6800561772214909679}
   itemNeeds: []
+  objectRequirements: []
 --- !u!65 &91140174602059382
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -2190,7 +2191,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 6965865434426909611, guid: 8e9f5db42440b984297faf08d2a86437, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -18.413874
+      value: -18.414
       objectReference: {fileID: 0}
     - target: {fileID: 6965865434426909611, guid: 8e9f5db42440b984297faf08d2a86437, type: 3}
       propertyPath: m_LocalPosition.y
@@ -2198,7 +2199,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6965865434426909611, guid: 8e9f5db42440b984297faf08d2a86437, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 3
+      value: -3
       objectReference: {fileID: 0}
     - target: {fileID: 6965865434426909611, guid: 8e9f5db42440b984297faf08d2a86437, type: 3}
       propertyPath: m_LocalRotation.w
