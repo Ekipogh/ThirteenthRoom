@@ -13,8 +13,8 @@ MonoBehaviour:
   m_Name: PotionDefenitionHands
   m_EditorClassIdentifier: Assembly-CSharp::HandPresentationProfile
   HeldPrefab: {fileID: 8153335645154384257, guid: 62e844cd946d875448e1cbdd3f2d5cb5, type: 3}
-  AttachmentPosition: {x: 0.06, y: -0.025, z: 0}
-  AttachmentEuler: {x: 270, y: 90, z: 0}
+  AttachmentPosition: {x: 0.025, y: 0.055, z: 0.03}
+  AttachmentEuler: {x: 35, y: 45, z: -90}
   AttachmentScale: {x: 0.66690266, y: 0.66690266, z: 0.66690266}
   Grip: {fileID: 7400000, guid: 2bce197fc8dcfd940b7b6e7793e223f5, type: 2}
   Use: {fileID: 7400000, guid: ebc5a25c17e1b7043bc6103777a621a3, type: 2}

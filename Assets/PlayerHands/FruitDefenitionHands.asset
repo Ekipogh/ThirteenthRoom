@@ -13,9 +13,9 @@ MonoBehaviour:
   m_Name: FruitDefenitionHands
   m_EditorClassIdentifier: Assembly-CSharp::HandPresentationProfile
   HeldPrefab: {fileID: 5011624826130797858, guid: 433e4482257e708479b22889d43341f6, type: 3}
-  AttachmentPosition: {x: 0.06, y: -0.025, z: 0}
+  AttachmentPosition: {x: 0.57, y: 0.07, z: -0.02}
   AttachmentEuler: {x: 270, y: 90, z: 0}
-  AttachmentScale: {x: 0.44499382, y: 0.44499382, z: 0.44499382}
+  AttachmentScale: {x: 0.2, y: 0.2, z: 0.2}
   Grip: {fileID: 7400000, guid: 2bce197fc8dcfd940b7b6e7793e223f5, type: 2}
   Use: {fileID: 0}
   Reload: {fileID: 0}

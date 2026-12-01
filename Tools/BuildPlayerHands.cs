@@ -165,11 +165,23 @@ public static class BuildHands
             if(clip==null) throw new Exception("Missing interaction clip: "+name);
             var times=new[]{0f,clip.length};
             Rotations(clip,"RightHand",times,new[]{right.eulerAngles,right.eulerAngles});
-            Rotations(clip,"LeftHand",times,new[]{left.eulerAngles,left.eulerAngles});
+            if(name!="Reach") Rotations(clip,"LeftHand",times,new[]{left.eulerAngles,left.eulerAngles});
             clip.EnsureQuaternionContinuity();EditorUtility.SetDirty(clip);
         }
+        MakeReachRightHandOnly();
         AssetDatabase.SaveAssets();
         return "Updated interaction wrists to the rig's neutral forward reach.";
+    }
+    public static object MakeReachRightHandOnly()
+    {
+        var clip=AssetDatabase.LoadAssetAtPath<AnimationClip>(Folder+"/Reach.anim");
+        if(clip==null) throw new Exception("Missing Reach clip");
+        int removed=0;
+        foreach(var binding in AnimationUtility.GetCurveBindings(clip))
+            if(binding.path=="LeftHand" || binding.path.StartsWith("LeftHand/",StringComparison.Ordinal))
+            { AnimationUtility.SetEditorCurve(clip,binding,null); removed++; }
+        EditorUtility.SetDirty(clip);AssetDatabase.SaveAssetIfDirty(clip);
+        return new {removedLeftHandCurves=removed,remainingCurves=AnimationUtility.GetCurveBindings(clip).Length,clip.length};
     }
     static Quaternion NeutralReachRotation(Animator animator,HumanBodyBones handBone,HumanBodyBones forearmBone,Vector3 up)
     {

@@ -2569,6 +2569,10 @@ PrefabInstance:
       propertyPath: m_IsActive
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 3610272599653818160, guid: 8519ea8510910054e89b8c58ff4b4b03, type: 3}
+      propertyPath: Press
+      value: 
+      objectReference: {fileID: 7400000, guid: b423ec2008876864bbe01d9b76a451c8, type: 2}
     - target: {fileID: 4676980368672319086, guid: 8519ea8510910054e89b8c58ff4b4b03, type: 3}
       propertyPath: m_Name
       value: TorchOff

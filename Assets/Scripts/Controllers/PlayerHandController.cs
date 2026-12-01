@@ -185,7 +185,9 @@ public class PlayerHandController : MonoBehaviour
             if (_cap != null) _cap.gameObject.SetActive(CurrentAction != HandAction.Use || ActionTime < profile.CapRemovalTime);
         }
         float targetRight = IsBusy || profile != null ? 1f : 0f;
-        float targetLeft = world || CurrentAction == HandAction.Reload ? 1f : 0f;
+        // Press/reach is right-handed. Leave the left arm with locomotion.
+        float targetLeft = CurrentAction == HandAction.HoldStart || CurrentAction == HandAction.HoldLoop ||
+            CurrentAction == HandAction.HoldEnd || CurrentAction == HandAction.Reload ? 1f : 0f;
         float step = Time.deltaTime / Mathf.Max(.01f, BlendSeconds);
         _rightWeight = Mathf.MoveTowards(_rightWeight, targetRight, step);
         _leftWeight = Mathf.MoveTowards(_leftWeight, targetLeft, step);

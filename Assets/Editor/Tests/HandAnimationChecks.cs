@@ -173,12 +173,13 @@ public static class HandAnimationChecks
                 Check(AssetDatabase.LoadAssetAtPath<ItemDefinition>(AssetDatabase.GUIDToAssetPath(guid)).HandPresentation?.HeldPrefab!=null,"Every current item has a held visual");
         }
     }
-    static void CheckWrists(Fixture f)
+    static void CheckWrists(Fixture f,bool includeLeft=true)
     {
         var rig=f.Player.GetComponentInChildren<Animator>();
         var reference=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Player.prefab").GetComponentInChildren<Animator>();
         foreach(bool right in new[]{true,false})
         {
+            if(!right && !includeLeft) continue;
             var handBone=right?HumanBodyBones.RightHand:HumanBodyBones.LeftHand;
             var armBone=right?HumanBodyBones.RightLowerArm:HumanBodyBones.LeftLowerArm;
             var hand=rig.GetBoneTransform(handBone);var arm=rig.GetBoneTransform(armBone);
@@ -196,10 +197,13 @@ public static class HandAnimationChecks
             Set(f.Items,"_manager",f.Manager);
             // First action after spawning is an interaction, before any item grip can calibrate the wrists.
             Check(f.Hands.TryWorldInteraction(null,false),"Cold press starts");
-            yield return new WaitForSeconds(.23f);CheckWrists(f);
+            yield return new WaitForSeconds(.23f);CheckWrists(f,false);
+            Check((float)typeof(PlayerHandController).GetField("_leftWeight",Private).GetValue(f.Hands)==0f,"Press leaves left-hand IK disabled");
+            Check(AnimationUtility.GetCurveBindings(f.Hands.Press).All(b=>b.path!="LeftHand" && !b.path.StartsWith("LeftHand/")),"Reach has no left-hand animation tracks");
             yield return new WaitForSeconds(.35f);
             Check(f.Hands.TryWorldInteraction(null,true),"Cold hold starts");
             yield return new WaitForSeconds(.45f);CheckWrists(f);
+            Check((float)typeof(PlayerHandController).GetField("_leftWeight",Private).GetValue(f.Hands)>0f,"Hold still animates both hands");
             // Exercise a different camera pitch while the work loop is active.
             var head=f.Player.HeadJoint;var rotation=head.localRotation;head.localRotation=Quaternion.Euler(-35f,0,0);
             yield return new WaitForSeconds(.2f);CheckWrists(f);head.localRotation=rotation;

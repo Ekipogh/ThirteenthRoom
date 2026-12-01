@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: FuzeDefinitionHands
   m_EditorClassIdentifier: Assembly-CSharp::HandPresentationProfile
   HeldPrefab: {fileID: 6097866011764544012, guid: e9edbe4de2793b74c94b163a8a5dd2bc, type: 3}
-  AttachmentPosition: {x: 0.06, y: -0.025, z: 0}
+  AttachmentPosition: {x: 0.09, y: 0.02, z: -0.05}
   AttachmentEuler: {x: 270, y: 90, z: 0}
   AttachmentScale: {x: 0.6698676, y: 0.6698676, z: 0.6698676}
   Grip: {fileID: 7400000, guid: 2bce197fc8dcfd940b7b6e7793e223f5, type: 2}
