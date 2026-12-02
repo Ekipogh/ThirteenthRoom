@@ -16,7 +16,9 @@ public class HandAnimationTests
     [UnityTest] public IEnumerator ReloadTimingAndRevalidation()=>Run(nameof(ReloadTimingAndRevalidation));
     [UnityTest] public IEnumerator PauseDisableAndFailedUse()=>Run(nameof(PauseDisableAndFailedUse));
     [UnityTest] public IEnumerator WorldInteractionLifecycle()=>Run(nameof(WorldInteractionLifecycle));
+    [UnityTest] public IEnumerator RejectedWorldInteractions()=>Run(nameof(RejectedWorldInteractions));
     [UnityTest] public IEnumerator HUDAndRig()=>Run(nameof(HUDAndRig));
     [UnityTest] public IEnumerator InteractionWristOrientation()=>Run(nameof(InteractionWristOrientation));
+    [UnityTest] public IEnumerator ItemMotionWristOrientation()=>Run(nameof(ItemMotionWristOrientation));
 }
 #endif

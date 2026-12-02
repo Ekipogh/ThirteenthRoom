@@ -2,7 +2,7 @@ using UnityEngine;
 
 public interface IInteractable
 {
-    void Interact(PlayerInteractor playerInteractor);
+    bool Interact(PlayerInteractor playerInteractor);
     string GetInteractionPrompt(PlayerInteractor playerInteractor);
 }
 

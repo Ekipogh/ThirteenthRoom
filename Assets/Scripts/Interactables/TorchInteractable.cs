@@ -2,7 +2,7 @@ using UnityEngine;
 
 public class TorchInteractable : ItemPickup
 {
-    public override void Interact(PlayerInteractor playerInteractor)
+    public override bool Interact(PlayerInteractor playerInteractor)
     {
         if (PickupSound != null)
         {
@@ -12,6 +12,8 @@ public class TorchInteractable : ItemPickup
         {
             player.EnableTorch();
             Destroy(gameObject);
+            return true;
         }
+        return false;
     }
 }

@@ -24,7 +24,7 @@ MonoBehaviour:
   StaminaRestored: 50
   Ammunition: {fileID: 11400000, guid: 473498d96227e584aa9caa9e620c4afb, type: 2}
   MagazineCapacity: 6
-  ShotRange: 25
+  ShotRange: 70
   ShotCooldown: 0.5
   StunSeconds: 3
   ReloadSound: {fileID: 8300000, guid: c57335dbe3af6cd43bbf1865a303db0b, type: 3}

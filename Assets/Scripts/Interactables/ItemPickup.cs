@@ -19,9 +19,9 @@ public class ItemPickup : MonoBehaviour, IInteractable, IScoreReceiver
 
     protected virtual string InventoryDetail => null;
 
-    public virtual void Interact(PlayerInteractor playerInteractor)
+    public virtual bool Interact(PlayerInteractor playerInteractor)
     {
-        if (itemDefinition == null || playerInteractor == null || playerInteractor.Inventory == null) return;
+        if (itemDefinition == null || playerInteractor == null || playerInteractor.Inventory == null) return false;
         if (scoreManager != null)
         {
             scoreManager.AddScore(itemDefinition.ScoreOnPickup);
@@ -39,5 +39,6 @@ public class ItemPickup : MonoBehaviour, IInteractable, IScoreReceiver
             playerInteractor.Inventory.AddItems(itemDefinition, Mathf.Max(1, quantity));
         }
         Destroy(gameObject);
+        return true;
     }
 }

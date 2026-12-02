@@ -92,8 +92,15 @@ public class PlayerInteractor : MonoBehaviour
             return;
         }
 
-        if (_currentInteractableTarget != null && (_hands == null || _hands.TryWorldInteraction(_currentInteractableTarget as Component, false)))
-            _currentInteractableTarget.Interact(this);
+        if (_currentInteractableTarget != null && (_hands == null || _hands.CanStartWorldInteraction))
+        {
+            // Pickups can destroy themselves during Interact; resolve their override first.
+            var component = _currentInteractableTarget as Component;
+            var animation = component != null ? component.GetComponent<InteractionHandAnimation>() : null;
+            var press = animation != null ? animation.Press : null;
+            if (_currentInteractableTarget.Interact(this))
+                _hands?.TryWorldPress(press);
+        }
 
         // One-shot interactions should not depend on a release callback from the input action.
         _isInteractPressed = false;
@@ -139,10 +146,20 @@ public class PlayerInteractor : MonoBehaviour
         }
 
         EndHeldInteraction();
-        if (_hands != null && !_hands.TryWorldInteraction(holdTarget as Component, true)) { _isInteractPressed = false; return; }
+        if (_hands != null && !_hands.CanStartWorldInteraction) { _isInteractPressed = false; return; }
         _activeHoldTarget = holdTarget;
         _activeHoldTarget.BeginHoldInteract(this);
-        if (_activeHoldTarget is IHoldInteractionState state && !state.IsHoldActive(this)) _hands?.EndWorldHold();
+        if (_activeHoldTarget is IHoldInteractionState state && !state.IsHoldActive(this))
+        {
+            _activeHoldTarget = null;
+            _isInteractPressed = false;
+            return;
+        }
+        if (_hands != null && !_hands.TryWorldInteraction(holdTarget as Component, true))
+        {
+            EndHeldInteraction();
+            _isInteractPressed = false;
+        }
     }
 
     void EndHeldInteraction()

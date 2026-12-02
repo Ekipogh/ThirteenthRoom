@@ -166,7 +166,8 @@ These profile settings affect the final result separately from the arm clip:
 | **Finger Curl** | The current procedural right-hand grip curl. It is not a full per-finger animation clip. |
 | **Use Effect Time** | Potion effect/consumption time, currently `0.9` seconds. Keep it aligned with drinking. |
 | **Reload Effect Time** | Ammunition insertion time, currently `1.1` seconds. |
-| **Removable Cap Path / Cap Removal Time** | Optional cap child and opening time; the potion uses `Cork` at `0.3` seconds. |
+
+The potion is one intact flask model. Its drinking animation moves the flask toward the mouth without removing a cork.
 
 **Gun firing remains immediate.** Its Use Effect Time field does not delay a shot; the Use clip supplies recoil. Extending a clip's duration also does not automatically move potion/reload effect times. Use effect times within the intended clip duration.
 

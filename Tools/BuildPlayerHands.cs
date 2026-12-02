@@ -94,7 +94,7 @@ public static class BuildHands
             float desired=item.ItemId=="fruit"?.18f:item.UseEffect==ItemUseEffect.StaminaPotion?.14f:.24f;
             profile.AttachmentScale=Vector3.one*(item.UseEffect==ItemUseEffect.Gun?1f:Mathf.Min(1f,desired/Mathf.Max(.001f,maxSize)));
             if(item.UseEffect==ItemUseEffect.Gun) {profile.Use=fire;profile.Reload=reload;profile.ReloadEffectTime=1.1f;}
-            if(item.UseEffect==ItemUseEffect.StaminaPotion) {profile.Use=drink;profile.UseEffectTime=.9f;profile.RemovableCapPath="Cork";profile.CapRemovalTime=.3f;}
+            if(item.UseEffect==ItemUseEffect.StaminaPotion) {profile.Use=drink;profile.UseEffectTime=.9f;}
             EditorUtility.SetDirty(profile);item.HandPresentation=profile;EditorUtility.SetDirty(item);
         }
         AssetDatabase.SaveAssets();
@@ -110,35 +110,9 @@ public static class BuildHands
             foreach(var component in root.GetComponentsInChildren<Component>(true).Reverse())
                 if(!(component is Transform) && !(component is MeshFilter) && !(component is Renderer)) UnityEngine.Object.DestroyImmediate(component);
             foreach(var t in root.GetComponentsInChildren<Transform>(true)) t.gameObject.layer=2;
-            if(id=="potion") SplitCork(root);
             return PrefabUtility.SaveAsPrefabAsset(root,Folder+"/"+id+"Held.prefab");
         }
         finally {UnityEngine.Object.DestroyImmediate(root);}
-    }
-    static void SplitCork(GameObject root)
-    {
-        var filter=root.GetComponent<MeshFilter>();var source=filter.sharedMesh;var vertices=source.vertices;
-        var body=UnityEngine.Object.Instantiate(source);var cork=UnityEngine.Object.Instantiate(source);
-        for(int submesh=0;submesh<source.subMeshCount;submesh++)
-        {
-            var triangles=source.GetTriangles(submesh);var b=new System.Collections.Generic.List<int>();var c=new System.Collections.Generic.List<int>();
-            for(int i=0;i<triangles.Length;i+=3)
-            {
-                bool cap=vertices[triangles[i]].y>=.1749f && vertices[triangles[i+1]].y>=.1749f && vertices[triangles[i+2]].y>=.1749f;
-                var list=cap?c:b;list.Add(triangles[i]);list.Add(triangles[i+1]);list.Add(triangles[i+2]);
-            }
-            body.SetTriangles(b,submesh);cork.SetTriangles(c,submesh);
-        }
-        body.RecalculateBounds();cork.RecalculateBounds();filter.sharedMesh=SaveMesh(body,"FlaskBody");
-        var go=new GameObject("Cork",typeof(MeshFilter),typeof(MeshRenderer));go.transform.SetParent(root.transform,false);go.layer=2;
-        go.GetComponent<MeshFilter>().sharedMesh=SaveMesh(cork,"FlaskCork");
-        go.GetComponent<MeshRenderer>().sharedMaterials=root.GetComponent<MeshRenderer>().sharedMaterials;
-    }
-    static Mesh SaveMesh(Mesh mesh,string name)
-    {
-        string path=Folder+"/"+name+".asset";mesh.name=name;var existing=AssetDatabase.LoadAssetAtPath<Mesh>(path);
-        if(existing==null) {AssetDatabase.CreateAsset(mesh,path);return mesh;}
-        EditorUtility.CopySerialized(mesh,existing);EditorUtility.SetDirty(existing);UnityEngine.Object.DestroyImmediate(mesh);return existing;
     }
     static AnimationClip Clip(string name,float[] times,Vector3[] right,Vector3[] euler=null,Vector3[] left=null)
     {
@@ -187,6 +161,86 @@ public static class BuildHands
     {
         var hand=animator.GetBoneTransform(handBone);var forearm=animator.GetBoneTransform(forearmBone);
         return Quaternion.Inverse(Quaternion.LookRotation(hand.position-forearm.position,up))*hand.rotation;
+    }
+    // Correct motion rotations/contact without changing authored grips, attachments or effect timing.
+    public static object RetargetItemMotionRotations()
+    {
+        var rig=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Player.prefab").GetComponentInChildren<Animator>();
+        var left=Quaternion.AngleAxis(-25f,Vector3.right)*NeutralReachRotation(rig,HumanBodyBones.LeftHand,HumanBodyBones.LeftLowerArm,rig.transform.up);
+        var result=new System.Collections.Generic.List<object>();
+        foreach(var name in new[]{"Drink","Fire","Reload"})
+        {
+            var clip=AssetDatabase.LoadAssetAtPath<AnimationClip>(Folder+"/"+name+".anim");
+            var grip=AssetDatabase.LoadAssetAtPath<AnimationClip>(Folder+"/"+(name=="Drink"?"Grip":"GunGrip")+".anim");
+            float corrected=RetargetRotation(clip,"RightHand",ReadRotation(grip,"RightHand",0f));
+            if(name=="Drink") AlignDrinkContact(clip,ReadRotation(grip,"RightHand",0f));
+            if(name=="Reload") RetargetRotation(clip,"LeftHand",left);
+            clip.EnsureQuaternionContinuity();EditorUtility.SetDirty(clip);AssetDatabase.SaveAssetIfDirty(clip);
+            result.Add(new{name,correctedDegrees=corrected});
+        }
+        return result;
+    }
+    static void AlignDrinkContact(AnimationClip clip,Quaternion grip)
+    {
+        // The corrected flask attachment needs a closer, lower hand and a gentler tilt.
+        // Keep the existing action/effect times and the first/last holding poses.
+        var binding=EditorCurveBinding.FloatCurve("RightHand",typeof(Transform),"m_LocalRotation.x");
+        var times=AnimationUtility.GetEditorCurve(clip,binding).keys.Select(k=>k.time).ToArray();
+        var rotations=times.Select(t=>Quaternion.AngleAxis(Mathf.Abs(t-.9f)<.001f?-30f:
+            Mathf.Abs(t-.65f)<.001f || Mathf.Abs(t-1.25f)<.001f?-15f:0f,Vector3.right)*grip).ToArray();
+        for(int i=0;i<4;i++)
+        {
+            binding.propertyName="m_LocalRotation."+"xyzw"[i];var curve=AnimationUtility.GetEditorCurve(clip,binding);var keys=curve.keys;
+            for(int k=0;k<keys.Length;k++){var key=keys[k];key.value=rotations[k][i];keys[k]=key;}
+            curve.keys=keys;AnimationUtility.SetEditorCurve(clip,binding,curve);
+        }
+        foreach(var axis in new[]{'y','z'})
+        {
+            binding.propertyName="m_LocalPosition."+axis;var curve=AnimationUtility.GetEditorCurve(clip,binding);var keys=curve.keys;
+            for(int k=0;k<keys.Length;k++)
+            {
+                var key=keys[k];
+                if(Mathf.Abs(key.time-.9f)<.001f) key.value=axis=='y'?-.18f:.10f;
+                else if(Mathf.Abs(key.time-.65f)<.001f || Mathf.Abs(key.time-1.25f)<.001f) key.value=axis=='y'?-.16f:.13f;
+                keys[k]=key;
+            }
+            curve.keys=keys;AnimationUtility.SetEditorCurve(clip,binding,curve);
+        }
+    }
+    static Quaternion ReadRotation(AnimationClip clip,string path,float time)
+    {
+        var value=new Quaternion();
+        for(int i=0;i<4;i++)
+        {
+            var curve=AnimationUtility.GetEditorCurve(clip,EditorCurveBinding.FloatCurve(path,typeof(Transform),"m_LocalRotation."+"xyzw"[i]));
+            if(curve==null) throw new Exception("Missing quaternion curve: "+clip.name+"/"+path);
+            value[i]=curve.Evaluate(time);
+        }
+        return value.normalized;
+    }
+    static float RetargetRotation(AnimationClip clip,string path,Quaternion target)
+    {
+        var source=ReadRotation(clip,path,0f);float difference=Quaternion.Angle(source,target);
+        if(difference<.01f) return 0f;
+        var offset=Quaternion.Inverse(source)*target;
+        var bindings=Enumerable.Range(0,4).Select(i=>EditorCurveBinding.FloatCurve(path,typeof(Transform),"m_LocalRotation."+"xyzw"[i])).ToArray();
+        var curves=bindings.Select(b=>AnimationUtility.GetEditorCurve(clip,b)).ToArray();
+        var keys=curves.Select(c=>c.keys).ToArray();
+        for(int i=0;i<4;i++)
+            if(keys[i].Length!=keys[0].Length || keys[i].Where((key,k)=>key.time!=keys[0][k].time).Any())
+                throw new Exception("Quaternion channels need matching key times: "+clip.name+"/"+path);
+        for(int k=0;k<keys[0].Length;k++)
+        {
+            var value=new Quaternion(keys[0][k].value,keys[1][k].value,keys[2][k].value,keys[3][k].value)*offset;
+            var incoming=new Quaternion(keys[0][k].inTangent,keys[1][k].inTangent,keys[2][k].inTangent,keys[3][k].inTangent)*offset;
+            var outgoing=new Quaternion(keys[0][k].outTangent,keys[1][k].outTangent,keys[2][k].outTangent,keys[3][k].outTangent)*offset;
+            for(int i=0;i<4;i++)
+            {
+                var key=keys[i][k];key.value=value[i];key.inTangent=incoming[i];key.outTangent=outgoing[i];keys[i][k]=key;
+            }
+        }
+        for(int i=0;i<4;i++){curves[i].keys=keys[i];AnimationUtility.SetEditorCurve(clip,bindings[i],curves[i]);}
+        return difference;
     }
     static Vector3 Tilt(float degrees) => (Quaternion.Euler(degrees,0,0)*Quaternion.Euler(RE)).eulerAngles;
     static void Rotations(AnimationClip clip,string path,float[] times,Vector3[] euler)

@@ -19,7 +19,7 @@ public class PlayerHandController : MonoBehaviour
     PlayerItemController _items;
     PlayerController _player;
     Animator _animator;
-    Transform _right, _left, _socket, _poseRoot, _rightPose, _leftPose, _cap;
+    Transform _right, _left, _socket, _poseRoot, _rightPose, _leftPose;
     AnimationClip _clip;
     InteractionHandAnimation _interaction;
     Action _effect;
@@ -111,7 +111,7 @@ public class PlayerHandController : MonoBehaviour
     void SetHeld(InventoryEntry? entry)
     {
         if (HeldVisual != null) { HeldVisual.SetActive(false); Destroy(HeldVisual); }
-        HeldVisual = null; _cap = null; HeldEntry = entry;
+        HeldVisual = null; HeldEntry = entry;
         var profile = Profile;
         if (profile == null || profile.HeldPrefab == null) return;
         HeldVisual = Instantiate(profile.HeldPrefab, _socket, false);
@@ -119,7 +119,6 @@ public class PlayerHandController : MonoBehaviour
         HeldVisual.transform.localPosition = profile.AttachmentPosition;
         HeldVisual.transform.localRotation = Quaternion.Euler(profile.AttachmentEuler);
         HeldVisual.transform.localScale = profile.AttachmentScale;
-        if (!string.IsNullOrEmpty(profile.RemovableCapPath)) _cap = HeldVisual.transform.Find(profile.RemovableCapPath);
         // Held prefabs are presentation-only. Never clone pickup/physics behaviour into a hand.
         foreach (var collider in HeldVisual.GetComponentsInChildren<Collider>(true)) collider.enabled = false;
         foreach (var body in HeldVisual.GetComponentsInChildren<Rigidbody>(true)) { body.isKinematic = true; body.detectCollisions = false; }
@@ -136,13 +135,22 @@ public class PlayerHandController : MonoBehaviour
         if (_effectTime <= 0f) { EffectApplied = true; _effect = null; effect?.Invoke(); }
         return true;
     }
+    public bool CanStartWorldInteraction => !IsBusy && isActiveAndEnabled && _items.GameplayActive && !_items.IsInventoryOpen && Time.timeScale > 0f;
+
     public bool TryWorldInteraction(Component target, bool hold)
     {
-        if (IsBusy || !isActiveAndEnabled || !_items.GameplayActive || _items.IsInventoryOpen || Time.timeScale <= 0f) return false;
+        if (!CanStartWorldInteraction) return false;
         _interaction = target != null ? target.GetComponent<InteractionHandAnimation>() : null;
         StartAction(hold ? HandAction.HoldStart : HandAction.Press,
             hold ? (_interaction != null && _interaction.HoldStart != null ? _interaction.HoldStart : HoldStart)
                  : (_interaction != null && _interaction.Press != null ? _interaction.Press : Press));
+        return true;
+    }
+    public bool TryWorldPress(AnimationClip clip)
+    {
+        if (!CanStartWorldInteraction) return false;
+        _interaction = null;
+        StartAction(HandAction.Press, clip != null ? clip : Press);
         return true;
     }
     public void EndWorldHold()
@@ -182,7 +190,6 @@ public class PlayerHandController : MonoBehaviour
             var camera = _player.PlayerCamera;
             var lower = camera != null ? _socket.InverseTransformVector(-camera.transform.up * (.65f * CharacterScale * (1f - _itemVisibility))) : Vector3.zero;
             HeldVisual.transform.localPosition = profile.AttachmentPosition + lower;
-            if (_cap != null) _cap.gameObject.SetActive(CurrentAction != HandAction.Use || ActionTime < profile.CapRemovalTime);
         }
         float targetRight = IsBusy || profile != null ? 1f : 0f;
         // Press/reach is right-handed. Leave the left arm with locomotion.

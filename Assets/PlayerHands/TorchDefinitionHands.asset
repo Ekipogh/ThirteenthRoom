@@ -22,5 +22,3 @@ MonoBehaviour:
   UseEffectTime: 0.85
   ReloadEffectTime: 1.1
   FingerCurl: 0.65
-  RemovableCapPath: 
-  CapRemovalTime: 0.3
