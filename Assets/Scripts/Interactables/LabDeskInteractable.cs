@@ -1,7 +1,9 @@
 using UnityEngine;
 
-public class LabDeskInteractable : MonoBehaviour, IHoldInteractable, IScoreReceiver
+public class LabDeskInteractable : MonoBehaviour, IHoldInteractable, IScoreReceiver, IHoldInteractionState
 {
+    public bool IsHoldActive(PlayerInteractor player) => isActiveAndEnabled && _isMakingPotion && player == _activePlayer;
+
     [SerializeField] ScoreManager scoreManager;
     [SerializeField] float scoreOnComplete = 50f;
     [SerializeField] ItemDefinition berryDef;

@@ -14,8 +14,20 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ItemDefinition
   ItemId: torch
   DisplayName: Torch
+  InventoryDetail: 
   ItemIcon: {fileID: 0}
   Category: 3
   IsUnique: 1
   IsConsumable: 0
   ScoreOnPickup: 0
+  UseEffect: 0
+  StaminaRestored: 50
+  Ammunition: {fileID: 0}
+  MagazineCapacity: 6
+  ShotRange: 25
+  ShotCooldown: 0.5
+  StunSeconds: 3
+  ReloadSound: {fileID: 0}
+  HandPresentation: {fileID: 11400000, guid: 1fb0d69d909b6234baa0ddaaf503a837, type: 2}
+  UseSound: {fileID: 0}
+  UseAgitation: {fileID: 0}

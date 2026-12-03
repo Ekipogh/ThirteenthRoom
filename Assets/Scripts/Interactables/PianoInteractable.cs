@@ -1,7 +1,9 @@
 using UnityEngine;
 
-public class PianoInteractable : MonoBehaviour, IHoldInteractable, IScoreReceiver
+public class PianoInteractable : MonoBehaviour, IHoldInteractable, IScoreReceiver, IHoldInteractionState
 {
+    public bool IsHoldActive(PlayerInteractor player) => isActiveAndEnabled && _isPlaying;
+
     [SerializeField] ScoreManager scoreManager;
     [SerializeField] AudioSource pianoSong;
 

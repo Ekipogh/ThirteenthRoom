@@ -14,6 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ItemDefinition
   ItemId: ammo
   DisplayName: Bullets
+  InventoryDetail: 
   ItemIcon: {fileID: 21300000, guid: c3950502e4aee79439a330e085b80649, type: 3}
   Category: 3
   IsUnique: 0
@@ -26,4 +27,7 @@ MonoBehaviour:
   ShotRange: 25
   ShotCooldown: 0.5
   StunSeconds: 3
-  ShotAgitation: {fileID: 0}
+  ReloadSound: {fileID: 0}
+  HandPresentation: {fileID: 11400000, guid: 22f7ec49e6bab7f4eb8fbc6dec228139, type: 2}
+  UseSound: {fileID: 0}
+  UseAgitation: {fileID: 0}

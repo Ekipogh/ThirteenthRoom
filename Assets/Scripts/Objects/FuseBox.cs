@@ -171,7 +171,7 @@ public class FuseBox : MonoBehaviour, IInteractable, IScoreReceiver
         return prompt;
     }
 
-    public void Interact(PlayerInteractor playerInteractor)
+    public bool Interact(PlayerInteractor playerInteractor)
     {
         if (!_isActive)
         {
@@ -189,7 +189,7 @@ public class FuseBox : MonoBehaviour, IInteractable, IScoreReceiver
                 {
                     powerOnSound.PlayOneShot(powerOnSound.clip);
                 }
-                return;
+                return true;
             }
 
             if (playerInteractor.Inventory.RemoveItem(fuseItem))
@@ -206,5 +206,6 @@ public class FuseBox : MonoBehaviour, IInteractable, IScoreReceiver
                 }
             }
         }
+        return true;
     }
 }

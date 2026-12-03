@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 995f7117da36c2c40b6cba0c85605285, type: 3}
+  m_Name: TorchDefinitionHands
+  m_EditorClassIdentifier: Assembly-CSharp::HandPresentationProfile
+  HeldPrefab: {fileID: 7747258698525694834, guid: 655747d7678c9934d912fda78f05ec39, type: 3}
+  AttachmentPosition: {x: 0.06, y: -0.025, z: 0}
+  AttachmentEuler: {x: 270, y: 90, z: 0}
+  AttachmentScale: {x: 0.80486405, y: 0.80486405, z: 0.80486405}
+  Grip: {fileID: 7400000, guid: 2bce197fc8dcfd940b7b6e7793e223f5, type: 2}
+  Use: {fileID: 0}
+  Reload: {fileID: 0}
+  UseEffectTime: 0.85
+  ReloadEffectTime: 1.1
+  FingerCurl: 0.65

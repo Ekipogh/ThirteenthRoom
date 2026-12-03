@@ -73,13 +73,13 @@ public class SafeInteractable : MonoBehaviour, IInteractable
         return hasKey ? $"Open the safe #{SafeNumber}" : $"The safe #{SafeNumber} is locked";
     }
 
-    public void Interact(PlayerInteractor playerInteractor)
+    public bool Interact(PlayerInteractor playerInteractor)
     {
         var safeKeyDef = safeKeyItem.ItemDefinition;
         bool hasKey = playerInteractor.Inventory.HasInstanceItem(safeKeyDef, requiredItemId);
         if (!hasKey || safeDoor == null || _isOpening || _isOpened)
         {
-            return;
+            return false;
         }
 
         _targetDoorLocalY = _closedDoorLocalY + openAngle;
@@ -89,6 +89,7 @@ public class SafeInteractable : MonoBehaviour, IInteractable
             AudioSource.PlayClipAtPoint(openSound, transform.position);
         }
         playerInteractor.Inventory.RemoveInstanceItem(safeKeyDef, safeKeyItem.targetID);
+        return true;
     }
 
     void Update()

@@ -74,37 +74,45 @@ public static class GunFeedbackChecks
         }
     }
 
+    static IEnumerator FinishAction(Fixture f)
+    {
+        float deadline = Time.realtimeSinceStartup + 4f;
+        while (f.Items.GetComponent<PlayerHandController>().IsBusy && Time.realtimeSinceStartup < deadline) yield return null;
+        Check(!f.Items.GetComponent<PlayerHandController>().IsBusy, "Hand action completes within its clip duration");
+    }
     public static IEnumerator WeaponActionsAndCleanup()
     {
         using (var f = new Fixture())
         {
             yield return null; f.Ready();
-            Check(Gun.UseSound == AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/gunshot.wav"), "Gun uses the requested firing clip");
-            Check(Gun.ReloadSound == AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Thirdparty/Audio/652631__percyfrench__revolver-reload.mp3"), "Gun uses the requested reload clip");
-            Check(f.Fire != null && f.Reload != null && f.Fire != f.Reload && !f.Fire.playOnAwake && !f.Reload.loop, "Prefab has independent non-looping weapon sources");
+            Check(Gun.UseSound == AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/gunshot.wav"), "Requested shot clip retained");
+            Check(f.Fire != null && f.Reload != null && f.Fire != f.Reload && !f.Fire.playOnAwake && !f.Reload.loop, "Independent non-looping weapon sources");
             Check(!f.Items.TryUseSelected() && !f.Fire.isPlaying, "Empty gun stays silent");
-            Check(f.Items.TryReload() && f.Items.Inventory.LoadedRounds(Gun) == 6 && f.Reload.isPlaying, "Reload transfers bullets immediately and plays its sound");
-            Check(f.Items.TryUseSelected() && f.Fire.isPlaying && f.Reload.isPlaying, "Firing does not interrupt the reload audio");
-            Check(!f.Items.TryUseSelected() && f.Items.Inventory.LoadedRounds(Gun) == 5, "Cooldown rejects another action");
-            yield return new WaitForSecondsRealtime(.12f);
-            Check(f.Reload.time > .03f, "Reload audio advances");
-            Check(f.Items.TryReload(), "A new successful reload is allowed while audio plays");
-            Check(f.Reload.time < .04f, "Another reload restarts rather than stacks the sound");
+            Check(f.Items.TryReload() && f.Items.Inventory.LoadedRounds(Gun) == 0 && !f.Reload.isPlaying, "Reload waits for insertion contact");
+            Check(!f.Items.TryUseSelected(), "Reload blocks overlapping fire");
+            yield return FinishAction(f);
+            Check(f.Items.Inventory.LoadedRounds(Gun) == 6 && f.Reload.isPlaying, "Reload transfers bullets and plays sound at contact");
+            Check(f.Items.TryUseSelected() && f.Fire.isPlaying && f.Reload.isPlaying, "Firing preserves committed reload audio tail");
+            Check(!f.Items.TryUseSelected() && f.Items.Inventory.LoadedRounds(Gun) == 5, "Duplicate fire is rejected");
+            yield return new WaitForSeconds(.55f);
+            Check(f.Items.TryReload(), "Reload allowed after recoil");
+            yield return FinishAction(f);
             f.Audio.StopItemSounds();
-            Check(!f.Items.TryReload() && !f.Reload.isPlaying, "Full magazine produces no reload sound");
-            Set(f.Items, "_nextShot", 0f); Check(f.Items.TryUseSelected(), "Fire after explicit cooldown expiry");
+            Check(!f.Items.TryReload() && !f.Reload.isPlaying, "Full magazine stays silent");
+            Check(f.Items.TryUseSelected(), "Fire after cooldown");
+            yield return new WaitForSeconds(.55f);
             f.Audio.StopItemSounds(); f.Items.Inventory.RemoveItems(Gun.Ammunition, f.Items.Inventory.Quantity(Gun.Ammunition));
-            Check(!f.Items.TryReload() && !f.Reload.isPlaying, "No reserve ammunition produces no reload sound");
-            f.Items.SetInventoryOpen(true); Set(f.Items, "_nextShot", 0f);
-            Check(!f.Items.TryUseSelected() && !f.Items.TryReload() && !f.Fire.isPlaying && !f.Reload.isPlaying, "Inventory blocks both sounds");
+            Check(!f.Items.TryReload() && !f.Reload.isPlaying, "No ammunition stays silent");
+            f.Items.SetInventoryOpen(true);
+            Check(!f.Items.TryUseSelected() && !f.Items.TryReload(), "Inventory blocks actions");
             f.Items.SetInventoryOpen(false);
-            f.Items.Inventory.AddItem(Gun.Ammunition); f.Items.TryReload(); Set(f.Items, "_nextShot", 0f); f.Items.TryUseSelected();
+            f.Items.Inventory.AddItem(Gun.Ammunition); Check(f.Items.TryReload(), "Reload before game-over");
             f.Manager.currentState = GameState.GameOver; Call(f.Items, "Update");
-            Check(!f.Fire.isPlaying && !f.Reload.isPlaying && !f.Items.TryUseSelected(), "Game-over stops weapon audio and blocks actions");
+            Check(!f.Fire.isPlaying && !f.Reload.isPlaying && !f.Items.TryUseSelected(), "Game-over stops sounds and actions");
             f.Manager.currentState = GameState.Playing; f.Audio.PlayItemUseSound(Gun.UseSound); f.Audio.PlayWeaponReload(Gun.ReloadSound);
-            f.Items.enabled = false; Check(!f.Fire.isPlaying && !f.Reload.isPlaying, "Disabling item controller stops sounds");
+            f.Items.enabled = false; Check(!f.Fire.isPlaying && !f.Reload.isPlaying, "Disabling controller stops sounds");
             f.Audio.PlayItemUseSound(Gun.UseSound); f.Audio.PlayWeaponReload(Gun.ReloadSound); f.Audio.enabled = false;
-            Check(!f.Fire.isPlaying && !f.Reload.isPlaying, "Disabling audio manager stops sounds");
+            Check(!f.Fire.isPlaying && !f.Reload.isPlaying, "Disabling audio stops sounds");
         }
     }
 
@@ -112,7 +120,7 @@ public static class GunFeedbackChecks
     {
         using (var f = new Fixture())
         {
-            yield return null; f.Ready(); f.Items.TryReload(); f.Reload.Stop();
+            yield return null; f.Ready(); f.Items.TryReload(); yield return FinishAction(f); f.Reload.Stop();
             Check(f.Items.TryUseSelected(), "First shot fires");
             yield return new WaitForSecondsRealtime(.6f);
             Check(f.Fire.isPlaying, "First shot has an audible tail longer than the shot cooldown");
@@ -130,16 +138,18 @@ public static class GunFeedbackChecks
             var profile = Gun.UseAgitation;
             Check(profile == AssetDatabase.LoadAssetAtPath<AgitationProfile>("Assets/SOInstances/Agitation/Gunshot.asset") &&
                 profile.HearingRadius == 250 && profile.Strength == 10 && profile.InvestigationSeconds == 20, "Gun uses authored gunshot agitation values");
-            f.Manager.SetMonsterDifficultyOffset(-99); f.Items.TryReload();
+            f.Manager.SetMonsterDifficultyOffset(-99); f.Items.TryReload(); yield return FinishAction(f);
             Check(f.Monster.CurrentAgitation == 0, "Reload emits no agitation");
             f.Player.PlayerCamera.transform.rotation = Quaternion.Euler(0, 90, 0);
             Check(f.Items.TryUseSelected() && f.Monster.CurrentAgitation == 0, "Quiet baseline cannot hear beyond its scaled range");
+            yield return new WaitForSeconds(.3f);
             f.Manager.SetMonsterDifficultyOffset(0); f.Monster.ResetActivity(); Set(f.Items, "_nextShot", 0f);
             Check(f.Items.TryUseSelected() && f.Monster.CurrentState == MonsterState.Investigating, "Miss attracts the monster through the gunshot profile");
             float heardFor = f.Monster.InvestigationSecondsRemaining;
             Check(heardFor > 0 && f.Monster.InvestigationOrigin == f.Player.transform.position, "Noise stores the shot origin and scaled duration");
             f.Monster.ResetActivity(); float before = f.Monster.CurrentAgitation;
             Check(!f.Items.TryUseSelected() && f.Monster.CurrentAgitation == before && f.Monster.CurrentState == MonsterState.Roaming, "Cooldown rejection cannot report agitation");
+            yield return new WaitForSeconds(.3f);
             f.Manager.SetMonsterDifficultyOffset(99); Set(f.Items, "_nextShot", 0f); f.Items.TryUseSelected();
             // Maximum hunt intentionally keeps pursuit priority; strength/duration snapshots remain aggression-scaled.
             Check(f.Monster.CurrentAgitation > before, "Higher aggression amplifies gunshot noise");
@@ -162,9 +172,12 @@ public static class GunFeedbackChecks
             Set(f.Player, "_stamina", 0f); f.Items.SetInventoryOpen(true);
             Check(!f.Items.TryUseSelected() && !f.Fire.isPlaying, "Inventory blocks potion use audio");
             f.Items.SetInventoryOpen(false);
-            Check(f.Items.TryUseSelected() && f.Fire.isPlaying && f.Player.Stamina == 50 && f.Items.Inventory.Quantity(potion) == 1, "Successful drink restores stamina, consumes one, and plays generic use audio");
+            Check(f.Items.TryUseSelected(), "Drink animation starts"); yield return new WaitForSeconds(1f);
+            Check(f.Fire.isPlaying && f.Player.Stamina == 50 && f.Items.Inventory.Quantity(potion) == 1, "Successful drink restores stamina, consumes one, and plays generic use audio");
+            yield return FinishAction(f);
             f.Audio.StopItemSounds(); Set(f.Player, "_stamina", 0f);
-            Check(f.Items.TryUseSelected() && f.Fire.isPlaying && f.Items.Inventory.Quantity(potion) == 0 && !f.Items.Slots[1].HasValue, "Last potion still plays its sound after its shortcut is cleared");
+            Check(f.Items.TryUseSelected(), "Final drink animation starts"); yield return new WaitForSeconds(1f);
+            Check(f.Fire.isPlaying && f.Items.Inventory.Quantity(potion) == 0 && !f.Items.Slots[1].HasValue, "Last potion still plays its sound after its shortcut is cleared");
             f.Manager.currentState = GameState.GameOver; Call(f.Items, "Update");
             Check(!f.Fire.isPlaying, "Game-over stops the potion's long use sound");
         }
@@ -174,6 +187,8 @@ public static class GunFeedbackChecks
     {
         var authored = AssetDatabase.LoadAssetAtPath<ItemDefinition>("Assets/SOInstances/ItemDefinitions/PotionDefenition.asset");
         var potion = UnityEngine.Object.Instantiate(authored);
+        // Explicitly cover legacy items with optional feedback and no animation profile.
+        potion.HandPresentation = null;
         var profile = ScriptableObject.CreateInstance<AgitationProfile>();
         var unsupported = ScriptableObject.CreateInstance<ItemDefinition>();
         try

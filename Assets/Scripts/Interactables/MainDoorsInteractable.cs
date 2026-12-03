@@ -10,11 +10,12 @@ public class MainDoorsInteractable : MonoBehaviour, IInteractable
         return "The main doors are locked. You need to find another way out.";
     }
 
-    public void Interact(PlayerInteractor playerInteractor)
+    public bool Interact(PlayerInteractor playerInteractor)
     {
         if (lockedSound != null)
         {
             lockedSound.Play();
         }
+        return true;
     }
 }

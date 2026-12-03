@@ -6779,6 +6779,7 @@ GameObject:
   m_Component:
   - component: {fileID: 4996557559289396663}
   - component: {fileID: 4905508875788042889}
+  - component: {fileID: 6210643256891173305}
   m_Layer: 0
   m_Name: SM_Chr_Chick_01
   m_TagString: Untagged
@@ -6822,7 +6823,7 @@ Animator:
   m_GameObject: {fileID: 4991112855803893981}
   m_Enabled: 1
   m_Avatar: {fileID: 9000000, guid: 5572a64bd7a852043ad459aa87aa5d10, type: 3}
-  m_Controller: {fileID: 9100000, guid: bf2322023268a254ebe0f913921f5c0e, type: 2}
+  m_Controller: {fileID: 9100000, guid: 558568c5e11a98a4db0cd945bb1f7095, type: 2}
   m_CullingMode: 0
   m_UpdateMode: 0
   m_ApplyRootMotion: 1
@@ -6834,6 +6835,19 @@ Animator:
   m_AllowConstantClipSamplingOptimization: 1
   m_KeepAnimatorStateOnDisable: 0
   m_WriteDefaultValuesOnDisable: 0
+--- !u!114 &6210643256891173305
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4991112855803893981}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a61ffc7f68f5b434fbe19a66488a3462, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerHandIK
+  Owner: {fileID: 3610272599653818160}
 --- !u!1 &4991173497019924045
 GameObject:
   m_ObjectHideFlags: 0
@@ -7974,6 +7988,7 @@ GameObject:
   - component: {fileID: 4806527391487847390}
   - component: {fileID: 1766557733807452455}
   - component: {fileID: 4493283018755752168}
+  - component: {fileID: 3610272599653818160}
   m_Layer: 0
   m_Name: Player
   m_TagString: Untagged
@@ -8188,7 +8203,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 066729dce04a0f24282105202b54d2b6, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerItemController
 --- !u!114 &4493283018755752168
 MonoBehaviour:
@@ -8200,10 +8215,27 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 40f359fcaa7ce8647977a4b2ac29ee6f, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::InventoryUI
   backgroundBlurRadius: 8
   backgroundDimming: 0.18
+--- !u!114 &3610272599653818160
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6453614356037081260}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a3d297381d9cd2f4e8413cf53d44bd04, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerHandController
+  Press: {fileID: 7400000, guid: b423ec2008876864bbe01d9b76a451c8, type: 2}
+  HoldStart: {fileID: 7400000, guid: 85998316c88e5384198dee6d044825e6, type: 2}
+  HoldLoop: {fileID: 7400000, guid: f98db6665315c6649ac6d96799ef4135, type: 2}
+  HoldEnd: {fileID: 7400000, guid: 9b5fe9b12764bf74db10475b21ae4f0e, type: 2}
+  BlendSeconds: 0.14
 --- !u!1 &6834106283464222847
 GameObject:
   m_ObjectHideFlags: 0

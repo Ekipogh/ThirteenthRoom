@@ -33,14 +33,15 @@ public class PlantInteractable : MonoBehaviour, IInteractable
         }
     }
 
-    public void Interact(PlayerInteractor playerInteractor)
+    public bool Interact(PlayerInteractor playerInteractor)
     {
         if (_isGrowing || fruitItemDefinition == null || playerInteractor == null || playerInteractor.Inventory == null)
         {
-            return;
+            return false;
         }
 
         Harvest(playerInteractor);
+        return true;
     }
 
     public string GetInteractionPrompt(PlayerInteractor playerInteractor)

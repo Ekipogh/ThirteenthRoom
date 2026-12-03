@@ -65,14 +65,14 @@ public class DoorInteractable : MonoBehaviour, IInteractable
         return IsOpen() ? "Press E to close the door" : "Press E to open the door";
     }
 
-    public void Interact(PlayerInteractor playerInteractor)
+    public bool Interact(PlayerInteractor playerInteractor)
     {
         if (_isMoving)
         {
             _targetRelativeAngle = Mathf.Approximately(_targetRelativeAngle, 0f)
                 ? ComputeOpenTarget(playerInteractor.transform.position)
                 : 0f;
-            return;
+            return false;
         }
 
         if (IsOpen())
@@ -93,6 +93,7 @@ public class DoorInteractable : MonoBehaviour, IInteractable
         }
 
         _isMoving = true;
+        return true;
     }
 
     void Awake()

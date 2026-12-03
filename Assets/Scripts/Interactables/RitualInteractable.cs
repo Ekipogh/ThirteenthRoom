@@ -2,8 +2,11 @@ using System.Collections.Generic;
 using UnityEngine;
 
 [RequireComponent(typeof(AudioSource))]
-public class RitualInteractable : MonoBehaviour, IHoldInteractable, IScoreReceiver
+public class RitualInteractable : MonoBehaviour, IHoldInteractable, IScoreReceiver, IHoldInteractionState
 {
+    PlayerInteractor _activePlayer;
+    bool _holdActive;
+    public bool IsHoldActive(PlayerInteractor player) => _holdActive && player == _activePlayer && isActiveAndEnabled && GameplayActive && !_isActive;
     public event System.Action<RitualInteractable, bool> StateChanged;
     public bool IsComplete => _isActive;
     GameManager _aggressionOwner;
@@ -94,6 +97,7 @@ public class RitualInteractable : MonoBehaviour, IHoldInteractable, IScoreReceiv
     {
         if (_isActive) return;
         _isActive = true;
+        _holdActive = false;
         StateChanged?.Invoke(this, true);
         currentInteractionTime = 0f;
         StopRitualMusic();
@@ -101,7 +105,9 @@ public class RitualInteractable : MonoBehaviour, IHoldInteractable, IScoreReceiv
 
     public void BeginHoldInteract(PlayerInteractor interactor)
     {
-        if (!GameplayActive) return;
+        if (!isActiveAndEnabled || !GameplayActive || _isActive || _holdActive) return;
+        _activePlayer = interactor;
+        _holdActive = true;
         if (!_isActive)
         {
             StartRitualMusic();
@@ -110,7 +116,7 @@ public class RitualInteractable : MonoBehaviour, IHoldInteractable, IScoreReceiv
 
     public void HoldInteract(PlayerInteractor interactor, float deltaTime)
     {
-        if (!GameplayActive || _isActive)
+        if (!IsHoldActive(interactor))
         {
             return;
         }
@@ -129,6 +135,9 @@ public class RitualInteractable : MonoBehaviour, IHoldInteractable, IScoreReceiv
 
     public void EndHoldInteract(PlayerInteractor interactor)
     {
+        if (interactor != _activePlayer) return;
+        _holdActive = false;
+        _activePlayer = null;
         StopRitualMusic();
 
         // Releasing before completion resets progress.
@@ -137,6 +146,11 @@ public class RitualInteractable : MonoBehaviour, IHoldInteractable, IScoreReceiv
             currentInteractionTime = 0f;
             UpdateLights();
         }
+    }
+
+    void OnDisable()
+    {
+        if (_holdActive) EndHoldInteract(_activePlayer);
     }
 
     private void StartRitualMusic()

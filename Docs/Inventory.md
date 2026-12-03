@@ -1,6 +1,6 @@
 # Inventory and usable items
 
-The player prefab includes `PlayerItemController` and `InventoryUI`. The UI builds a Canvas/TMP inventory and a selected-item HUD at runtime, using the existing Input System and EventSystem.
+The player prefab includes `PlayerItemController` and `InventoryUI`. The UI builds a Canvas/TMP inventory at runtime, using the existing Input System and EventSystem.
 
 ## Controls
 
@@ -24,7 +24,7 @@ Ordinary items stack by definition. Target-specific keys remain separate. Intern
 
 The open inventory uses a translucent **POCKETS** list at the left and nine compact active slots along the bottom right. Rows retain item icons, stack quantities, and in-world details. A thin indicator marks the row assigned to the selected slot. Empty slots show only their number. Hovering an assigned slot reveals its name and detail above the row. Missing artwork uses a neutral initial marker rather than an empty icon area.
 
-The gameplay selected-item HUD remains at bottom left when inventory is closed. The complete slot row appears only while inventory is open. A subtle scrollbar appears when the list exceeds the viewport.
+The selected-item HUD card is removed. The item held by the character identifies the selected shortcut; loaded and reserve ammunition counts are available in the inventory. The complete slot row appears only while inventory is open. A subtle scrollbar appears when the list exceeds the viewport.
 
 `InventoryUI` exposes **Background Blur Radius** (8px at 1080p by default) and **Background Dimming** (0.18). The camera-specific `InventoryBackgroundBlur` marker lets `InventoryBlurFeature` enqueue a RenderGraph pass only for the owning player camera while its inventory is open. Both PC and mobile renderer assets reference the blur shader directly. The effect runs after scene post-processing and before overlay UI, with a half-resolution downsample and two separable blur passes. RenderGraph owns the transient textures; the renderer feature disposes its material. Closing, death, disabling UI, and scene destruction all stop the effect without pausing gameplay.
 
@@ -34,7 +34,7 @@ Redesign captures: `Temp/UIReview/MinimalInventory`. Test evidence: `Temp/Invent
 
 Use settings are serialized on `ItemDefinition`; loaded ammunition belongs to the player's inventory, not the shared asset.
 
-- Gun: six-round capacity, starts empty, instant reload, 0.5-second shot cooldown, 25-metre camera-centered hitscan, three-second stun.
+- Gun: six-round capacity, starts empty, animated reload (rounds transfer at 1.1 seconds), 0.5-second shot cooldown, 25-metre camera-centered hitscan, three-second stun.
 - Gunshot agitation: `Assets/SOInstances/Agitation/Gunshot.asset`, radius 250, strength 10, investigation 20 seconds. Existing aggression scaling still applies.
 - Bullets: `AmmoDefinition` plus `Ammo.prefab`, granting six bullets per pickup. Two explicit ammo entries are included in `GameScene`'s initial item pool. They use the same Valuable spawn-point category as the existing gun. Any-category item points also accept them.
 - Potion: restores 50 stamina, capped at 100. Full stamina preserves the potion. Laboratory brewing continues to produce the same potion definition.
@@ -78,3 +78,21 @@ Every fired bullet reports the authored gunshot agitation once, including misses
 Restore point for the pre-change scripts, player prefab, scene and item definitions: `Temp/restore/inventory-20261125`. The original monster prefab is backed up there separately as `Monster.prefab`.
 
 Existing safe geometry still emits negative-scale BoxCollider warnings during mansion generation; this feature does not modify that geometry.
+
+## Hand animations
+
+For step-by-step editing and model preview instructions, see [Creating and editing animations](AnimationGuide.md).
+
+`PlayerHandController` and `PlayerHandIK` animate the existing humanoid arms through an arm-only IK layer on a player-owned copy of the locomotion controller. The imported locomotion asset is unchanged. The wrist axes are calibrated to the character avatar; the player camera and body remain in use. Held models have no pickup scripts or physics colliders.
+
+All seven current item definitions have a `HandPresentation` profile in `Assets/PlayerHands`. Profiles specify a visual-only prefab, attachment transform, finger curl, grip clip, use/reload clips, and effect times. To add a differently animated item, assign a new profile and an appropriate gameplay use effect. Items without a profile keep the existing immediate-use fallback.
+
+Clips animate `RightHand` and `LeftHand` transforms on the hand-target proxy in camera-relative character metres, using local position and quaternion rotation curves. They do not sample over the character Animator. `Tools/BuildPlayerHands.cs` can re-author the initial assets with Pipeline `script run --entry BuildHands.Build`; this deliberately resets profile and clip tuning.
+
+World-interaction rotation clips use neutral forward-reaching wrists derived from the rig, separately from item grips. `InteractionWristLimit` limits wrist deviation from the bind wrist to 30 degrees while interacting, with a blended return afterward. The `InteractionWristOrientation` Play Mode regression checks wrist/forearm alignment on cold starts, holds, camera pitch changes, and transitions from gun grips. Press interactions use a shared reach. Held interactions use work-start, looping-work, and work-end clips. Optional `InteractionHandAnimation` components override these per object. Stateful holds implement `IHoldInteractionState` so the gesture can end on completion or failed requirements, while the interaction still requires releasing E before retrying. The laboratory and piano implement this contract.
+
+The held flask uses the original intact model as a single mesh. Drinking moves it toward the mouth without uncorking. Drinking restores stamina and consumes one potion at 0.9 seconds in the 1.65-second clip. Reload transfers available rounds once at 1.1 seconds in the 1.75-second clip. Sounds and agitation occur with successful effects. Fire remains immediate, with a 0.28-second recoil animation and the existing 0.5-second shot cooldown. Full stamina, empty ammunition, and failed revalidation cannot consume resources or emit use feedback.
+
+Movement and look remain available during hand actions. Actions cannot overlap. Switching shortcuts or opening inventory cancels drinking/reloading: before contact no effect occurs; after contact the committed effect remains. Pause, game-over, disabling the controller, or losing the selected stack clears pending actions. A consumed final flask stays visible until the drink finishes. World interactions lower held items and restore them afterward. Selection changes during world interactions update the lowered item without cancelling the active hold.
+
+Regression coverage: `HandAnimationTests`, `GunFeedbackTests`, `ItemUseFeedbackTests`, and `InventoryTests`. Live visual captures are verification artifacts in the launch workspace, not game assets.

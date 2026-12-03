@@ -23,7 +23,8 @@ public class PlayerInteractor : MonoBehaviour
     public PlayerInventory Inventory => _playerInventory;
     bool _inventoryInputBlocked;
     PlayerItemController _items;
-    bool InputBlocked => _inventoryInputBlocked || (_items != null && !_items.GameplayActive);
+    PlayerHandController _hands;
+    bool InputBlocked => _inventoryInputBlocked || Time.timeScale <= 0f || (_items != null && !_items.GameplayActive);
     public void SetInventoryInputBlocked(bool blocked)
     {
         _inventoryInputBlocked = blocked;
@@ -54,6 +55,7 @@ public class PlayerInteractor : MonoBehaviour
 
         _playerInventory = new PlayerInventory();
         _items = GetComponent<PlayerItemController>();
+        _hands = GetComponent<PlayerHandController>();
     }
 
     void Update()
@@ -75,6 +77,12 @@ public class PlayerInteractor : MonoBehaviour
             return;
         }
 
+        PerformPressedInteraction();
+    }
+
+    void PerformPressedInteraction()
+    {
+        if (InputBlocked) return;
         // Input callbacks can run before Update; validate visibility at the moment of use.
         CheckForInteractables();
 
@@ -84,7 +92,15 @@ public class PlayerInteractor : MonoBehaviour
             return;
         }
 
-        _currentInteractableTarget?.Interact(this);
+        if (_currentInteractableTarget != null && (_hands == null || _hands.CanStartWorldInteraction))
+        {
+            // Pickups can destroy themselves during Interact; resolve their override first.
+            var component = _currentInteractableTarget as Component;
+            var animation = component != null ? component.GetComponent<InteractionHandAnimation>() : null;
+            var press = animation != null ? animation.Press : null;
+            if (_currentInteractableTarget.Interact(this))
+                _hands?.TryWorldPress(press);
+        }
 
         // One-shot interactions should not depend on a release callback from the input action.
         _isInteractPressed = false;
@@ -111,7 +127,7 @@ public class PlayerInteractor : MonoBehaviour
             return;
         }
 
-        if (_currentHoldTarget != _activeHoldTarget)
+        if ((_activeHoldTarget is Component component && (component == null || !component.gameObject.activeInHierarchy || component is Behaviour behaviour && !behaviour.isActiveAndEnabled)) || _currentHoldTarget != _activeHoldTarget)
         {
             EndHeldInteraction();
             _isInteractPressed = false;
@@ -119,6 +135,7 @@ public class PlayerInteractor : MonoBehaviour
         }
 
         _activeHoldTarget.HoldInteract(this, Time.deltaTime);
+        if (_activeHoldTarget is IHoldInteractionState state && !state.IsHoldActive(this)) _hands?.EndWorldHold();
     }
 
     void BeginHeldInteraction(IHoldInteractable holdTarget)
@@ -129,8 +146,20 @@ public class PlayerInteractor : MonoBehaviour
         }
 
         EndHeldInteraction();
+        if (_hands != null && !_hands.CanStartWorldInteraction) { _isInteractPressed = false; return; }
         _activeHoldTarget = holdTarget;
         _activeHoldTarget.BeginHoldInteract(this);
+        if (_activeHoldTarget is IHoldInteractionState state && !state.IsHoldActive(this))
+        {
+            _activeHoldTarget = null;
+            _isInteractPressed = false;
+            return;
+        }
+        if (_hands != null && !_hands.TryWorldInteraction(holdTarget as Component, true))
+        {
+            EndHeldInteraction();
+            _isInteractPressed = false;
+        }
     }
 
     void EndHeldInteraction()
@@ -140,9 +169,12 @@ public class PlayerInteractor : MonoBehaviour
             return;
         }
 
-        _activeHoldTarget.EndHoldInteract(this);
+        if (!(_activeHoldTarget is Component component) || component != null) _activeHoldTarget.EndHoldInteract(this);
         _activeHoldTarget = null;
+        _hands?.EndWorldHold();
     }
+
+    void OnDisable() { _isInteractPressed = false; EndHeldInteraction(); }
 
     void CheckForInteractables()
     {

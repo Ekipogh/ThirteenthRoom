@@ -21,12 +21,14 @@ public class ClockInteractable : MonoBehaviour, IInteractable, IScoreReceiver
 
     [SerializeField] Clock _clock;
 
-    public void Interact(PlayerInteractor playerInteractor)
+    public bool Interact(PlayerInteractor playerInteractor)
     {
         if (_isBroken)
         {
             FixClock();
+            return true;
         }
+        return false;
     }
 
     public string GetInteractionPrompt(PlayerInteractor playerInteractor)

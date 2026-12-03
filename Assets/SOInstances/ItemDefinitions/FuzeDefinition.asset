@@ -14,8 +14,20 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ItemDefinition
   ItemId: fuse
   DisplayName: Fuse
+  InventoryDetail: 
   ItemIcon: {fileID: 21300000, guid: 28cf5639bf3268a4cb121ce89a866ebf, type: 3}
   Category: 0
   IsUnique: 0
   IsConsumable: 1
   ScoreOnPickup: 0
+  UseEffect: 0
+  StaminaRestored: 50
+  Ammunition: {fileID: 0}
+  MagazineCapacity: 6
+  ShotRange: 25
+  ShotCooldown: 0.5
+  StunSeconds: 3
+  ReloadSound: {fileID: 0}
+  HandPresentation: {fileID: 11400000, guid: 191e8eb132278134da54938d83d367ee, type: 2}
+  UseSound: {fileID: 0}
+  UseAgitation: {fileID: 0}

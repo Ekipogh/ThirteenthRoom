@@ -30,10 +30,11 @@ public class LightSwitchInteractable : MonoBehaviour, IInteractable
         return "Press E to toggle the light switch";
     }
 
-    public void Interact(PlayerInteractor playerInteractor)
+    public bool Interact(PlayerInteractor playerInteractor)
     {
         PlaySound(isActive);
         SwitchLight(!isActive);
+        return true;
     }
 
     void PlaySound(bool isTurningOff)

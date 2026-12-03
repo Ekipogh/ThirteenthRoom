@@ -88,13 +88,14 @@ public sealed class EscapeLadderInteractable : MonoBehaviour, IInteractable
         return arrivalAvailable ? "Press E to climb the escape ladder" : "The escape route is blocked";
     }
 
-    public void Interact(PlayerInteractor interactor)
+    public bool Interact(PlayerInteractor interactor)
     {
         if (!isActiveAndEnabled || interactor == null || player == null ||
             interactor.GetComponentInParent<PlayerController>() != player ||
-            !TryFindArrival(destination, out Vector3 point)) return;
+            !TryFindArrival(destination, out Vector3 point)) return false;
         Quaternion facing = destination.PlayerSpawnPoint != null
             ? destination.PlayerSpawnPoint.transform.rotation : destination.transform.rotation;
         player.TryTeleportTo(destination, point, facing);
+        return true;
     }
 }
