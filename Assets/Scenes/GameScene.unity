@@ -2569,6 +2569,18 @@ PrefabInstance:
       propertyPath: m_IsActive
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 3500080311614708245, guid: 8519ea8510910054e89b8c58ff4b4b03, type: 3}
+      propertyPath: Clip
+      value: 
+      objectReference: {fileID: -623603649343465320, guid: 0eacd818a389c5d428b2fd588ec4ed45, type: 3}
+    - target: {fileID: 3500080311614708245, guid: 8519ea8510910054e89b8c58ff4b4b03, type: 3}
+      propertyPath: Duration
+      value: 8
+      objectReference: {fileID: 0}
+    - target: {fileID: 3500080311614708245, guid: 8519ea8510910054e89b8c58ff4b4b03, type: 3}
+      propertyPath: CameraObstructions.m_Bits
+      value: 379
+      objectReference: {fileID: 0}
     - target: {fileID: 3610272599653818160, guid: 8519ea8510910054e89b8c58ff4b4b03, type: 3}
       propertyPath: Press
       value: 
@@ -2576,6 +2588,22 @@ PrefabInstance:
     - target: {fileID: 4676980368672319086, guid: 8519ea8510910054e89b8c58ff4b4b03, type: 3}
       propertyPath: m_Name
       value: TorchOff
+      objectReference: {fileID: 0}
+    - target: {fileID: 4992278323680481245, guid: 8519ea8510910054e89b8c58ff4b4b03, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: -5.038
+      objectReference: {fileID: 0}
+    - target: {fileID: 4992278323680481245, guid: 8519ea8510910054e89b8c58ff4b4b03, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 71.226
+      objectReference: {fileID: 0}
+    - target: {fileID: 4992538629077859249, guid: 8519ea8510910054e89b8c58ff4b4b03, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: -4.107
+      objectReference: {fileID: 0}
+    - target: {fileID: 4992538629077859249, guid: 8519ea8510910054e89b8c58ff4b4b03, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 53.809
       objectReference: {fileID: 0}
     - target: {fileID: 5944484054723053787, guid: 8519ea8510910054e89b8c58ff4b4b03, type: 3}
       propertyPath: StaminaBar

@@ -122,14 +122,14 @@ public class MonsterAudioManager : MonoBehaviour
 
     public void UpdateVocalState(MonsterState state, GameState gameplay)
     {
-        _vocalsSuspended = gameplay == GameState.Paused || gameplay == GameState.GameOver;
+        _vocalsSuspended = gameplay != GameState.Playing;
         if (gameplay == GameState.GameOver)
         {
             StopVocals();
             PauseBreathing();
             return;
         }
-        if (gameplay == GameState.Paused)
+        if (gameplay == GameState.Paused || gameplay == GameState.Starting)
         {
             if (_activeAlert != null && _activeAlert.isPlaying)
             {

@@ -17,7 +17,7 @@ public class PlayerItemController : MonoBehaviour
     public ActiveItemSlots Slots { get; private set; }
     public PlayerInventory Inventory => _interactor.Inventory;
     public bool IsInventoryOpen { get; private set; }
-    public bool GameplayActive => _manager == null || _manager.currentState == GameState.Playing;
+    public bool GameplayActive => _player != null && !_player.StartupLocked && (_manager == null || _manager.currentState == GameState.Playing);
     public event Action ViewChanged;
     public string Feedback { get; private set; }
     float _feedbackUntil;

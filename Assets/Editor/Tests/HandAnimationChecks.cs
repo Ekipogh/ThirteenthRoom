@@ -15,6 +15,7 @@ public static class HandAnimationChecks
     static ItemDefinition Load(string name) => AssetDatabase.LoadAssetAtPath<ItemDefinition>("Assets/SOInstances/ItemDefinitions/"+name+".asset");
     sealed class Fixture : IDisposable
     {
+        readonly UnityEngine.EventSystems.EventSystem[] originalEvents = UnityEngine.Object.FindObjectsByType<UnityEngine.EventSystems.EventSystem>(FindObjectsInactive.Include, FindObjectsSortMode.None);
         public readonly GameObject Root=new GameObject("Hands fixture");
         public readonly GameManager Manager;
         public readonly PlayerItemController Items;
@@ -25,9 +26,9 @@ public static class HandAnimationChecks
         public Fixture()
         {
             var manager=new GameObject("Manager");manager.transform.SetParent(Root.transform);
-            Manager=manager.AddComponent<GameManager>();Manager.enabled=false;
+            Manager=manager.AddComponent<GameManager>();Manager.enabled=false; Manager.currentState = GameState.Playing;
             var p=UnityEngine.Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Player.prefab"),new Vector3(36000,0,36000),Quaternion.identity,Root.transform);
-            Player=p.GetComponent<PlayerController>();Player.enabled=false;Player.PlayerCamera.enabled=false;
+            Player=p.GetComponent<PlayerController>();p.GetComponent<PlayerWakeUpController>().enabled=false;Player.SetStartupLocked(false);Player.enabled=false;Player.PlayerCamera.enabled=false;
             Interactor=p.GetComponent<PlayerInteractor>();Interactor.enabled=false;
             p.GetComponent<UnityEngine.InputSystem.PlayerInput>().enabled=false;
             p.GetComponent<InventoryUI>().enabled=false;
@@ -41,7 +42,10 @@ public static class HandAnimationChecks
             Items.Inventory.AddItem(Potion);Items.Inventory.AddItem(Gun);Items.Inventory.AddItems(Gun.Ammunition,12);
             Items.Slots.Assign(0,new InventoryEntry(Potion));Items.Slots.Assign(1,new InventoryEntry(Gun));
         }
-        public void Dispose() {Time.timeScale=1f;Items.SetInventoryOpen(false);UnityEngine.Object.DestroyImmediate(Root);}
+        public void Dispose() {
+            foreach(var events in UnityEngine.Object.FindObjectsByType<UnityEngine.EventSystems.EventSystem>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+                if(!originalEvents.Contains(events) && !events.transform.IsChildOf(Root.transform)) UnityEngine.Object.DestroyImmediate(events.gameObject);
+            Time.timeScale=1f;Items.SetInventoryOpen(false);UnityEngine.Object.DestroyImmediate(Root);}
     }
     public static IEnumerator DrinkingAndFinalFlask()
     {

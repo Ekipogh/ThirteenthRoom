@@ -48,7 +48,7 @@ public static class MonsterActivityChecks
             Surface = Root.AddComponent<NavMeshSurface>(); Surface.collectObjects = CollectObjects.Children;
             Surface.useGeometry = NavMeshCollectGeometry.PhysicsColliders; Physics.SyncTransforms(); Surface.BuildNavMesh();
             var go = new GameObject("Manager"); go.transform.SetParent(Root.transform);
-            Manager = go.AddComponent<GameManager>(); Manager.enabled = false;
+            Manager = go.AddComponent<GameManager>(); Manager.enabled = false; Manager.currentState = GameState.Playing;
             go = new GameObject("Monster"); go.transform.SetParent(Root.transform); go.transform.position = Origin;
             Definition = ScriptableObject.CreateInstance<MonsterDefinition>();
             Definition.Activity.HearingRadiusMultiplier = Definition.Activity.NoiseStrengthMultiplier = Definition.Activity.InvestigationDurationMultiplier = Vector2.one;

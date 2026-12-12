@@ -48,7 +48,7 @@ public static class MansionNavigationChecks
             var managerObject = new GameObject("Test game manager");
             managerObject.transform.SetParent(root.transform);
             var manager = managerObject.AddComponent<GameManager>();
-            manager.enabled = false;
+            manager.enabled = false; manager.currentState = GameState.Playing;
             monster.GameManager = manager;
             Physics.SyncTransforms();
             Assert(monster.CanSeePlayer(), "Unobstructed player must be visible"); checks++;

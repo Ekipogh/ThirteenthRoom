@@ -73,7 +73,7 @@ public static class MonsterPursuitChecks
             var body = player.AddComponent<CharacterController>(); body.height = 5f; body.radius = 1f; body.center = Vector3.up * 2.5f;
             monster.RoomTracker = player.AddComponent<RoomTracker>();
             var managerObject = new GameObject("Manager"); managerObject.transform.SetParent(root.transform);
-            var manager = managerObject.AddComponent<GameManager>(); manager.enabled = false; monster.GameManager = manager;
+            var manager = managerObject.AddComponent<GameManager>(); manager.enabled = false; manager.currentState = GameState.Playing; monster.GameManager = manager;
             Physics.SyncTransforms(); Call(monster, "UpdatePursuit", 0f);
             Check(monster.CurrentState == MonsterState.Chasing, "Initial sight starts pursuit");
             var cover = GameObject.CreatePrimitive(PrimitiveType.Cube); cover.transform.SetParent(root.transform);

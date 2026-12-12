@@ -31,7 +31,7 @@ public static class MonsterAgitationChecks
             floor.transform.position=Origin+Vector3.down*0.1f; floor.transform.localScale=new Vector3(100f,0.2f,100f);
             Surface=Root.AddComponent<NavMeshSurface>(); Surface.collectObjects=CollectObjects.Children;
             Surface.useGeometry=NavMeshCollectGeometry.PhysicsColliders; Physics.SyncTransforms(); Surface.BuildNavMesh();
-            var go=new GameObject("Manager"); go.transform.SetParent(Root.transform); Manager=go.AddComponent<GameManager>(); Manager.enabled=false;
+            var go=new GameObject("Manager"); go.transform.SetParent(Root.transform); Manager=go.AddComponent<GameManager>(); Manager.enabled=false; Manager.currentState = GameState.Playing;
             go=new GameObject("Monster"); go.transform.SetParent(Root.transform); go.transform.position=Origin;
             Monster=go.AddComponent<MonsterController>(); Monster.GameManager=Manager;
             Monster.GetComponent<NavMeshAgent>().Warp(Origin); Call(Monster,"Start");
