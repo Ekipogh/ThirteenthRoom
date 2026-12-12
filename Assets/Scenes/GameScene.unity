@@ -2572,7 +2572,7 @@ PrefabInstance:
     - target: {fileID: 3500080311614708245, guid: 8519ea8510910054e89b8c58ff4b4b03, type: 3}
       propertyPath: Clip
       value: 
-      objectReference: {fileID: -623603649343465320, guid: 0eacd818a389c5d428b2fd588ec4ed45, type: 3}
+      objectReference: {fileID: 1339765689143217642, guid: 2e58b55401df26d42b70f03a6a17beff, type: 3}
     - target: {fileID: 3500080311614708245, guid: 8519ea8510910054e89b8c58ff4b4b03, type: 3}
       propertyPath: Duration
       value: 8
