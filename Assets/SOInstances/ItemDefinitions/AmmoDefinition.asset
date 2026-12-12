@@ -15,7 +15,7 @@ MonoBehaviour:
   ItemId: ammo
   DisplayName: Bullets
   InventoryDetail: 
-  ItemIcon: {fileID: 21300000, guid: c3950502e4aee79439a330e085b80649, type: 3}
+  ItemIcon: {fileID: 21300000, guid: e7f7274e0f2639c44af00559e3738da4, type: 3}
   Category: 3
   IsUnique: 0
   IsConsumable: 1
