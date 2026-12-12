@@ -33,10 +33,10 @@ public static class GunFeedbackChecks
         public Fixture()
         {
             var manager = new GameObject("Manager"); manager.transform.SetParent(Root.transform);
-            Manager = manager.AddComponent<GameManager>(); Manager.enabled = false;
+            Manager = manager.AddComponent<GameManager>(); Manager.enabled = false; Manager.currentState = GameState.Playing;
             var prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Player.prefab");
             var player = UnityEngine.Object.Instantiate(prefab, Origin, Quaternion.identity, Root.transform);
-            Player = player.GetComponent<PlayerController>(); Player.enabled = false; Player.PlayerCamera.enabled = false;
+            Player = player.GetComponent<PlayerController>(); player.GetComponent<PlayerWakeUpController>().enabled = false; Player.SetStartupLocked(false); Player.enabled = false; Player.PlayerCamera.enabled = false;
             player.GetComponent<PlayerInteractor>().enabled = false;
             player.GetComponent<InventoryUI>().enabled = false;
             var input = player.GetComponent<UnityEngine.InputSystem.PlayerInput>(); if (input != null) input.enabled = false;

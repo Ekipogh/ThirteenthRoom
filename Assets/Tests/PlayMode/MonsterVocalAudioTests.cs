@@ -199,6 +199,7 @@ public class MonsterVocalAudioTests
                 monster.enabled = false;
                 monsterRoot.GetComponent<NavMeshAgent>().Warp(monsterRoot.transform.position);
                 var manager = managerRoot.AddComponent(Gameplay("GameManager"));
+                ((Behaviour)manager).enabled = false; manager.GetType().GetField("currentState").SetValue(manager, Game("Playing"));
                 monster.GetType().GetProperty("GameManager").SetValue(monster, manager);
                 Set(monster, "MonsterAudioManager", f.Audio);
                 void Change(string state) => Call(monster, "ChangeState", State(state));

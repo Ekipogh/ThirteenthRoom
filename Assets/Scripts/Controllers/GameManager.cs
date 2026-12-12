@@ -8,13 +8,14 @@ public enum GameState
 {
     Playing,
     Paused,
-    GameOver
+    GameOver,
+    Starting
 }
 
 public class GameManager : MonoBehaviour
 {
     [Header("State")]
-    public GameState currentState = GameState.Playing;
+    public GameState currentState = GameState.Starting;
 
     [Header("Input")]
     [SerializeField] InputActionAsset InputActions;
@@ -88,16 +89,19 @@ public class GameManager : MonoBehaviour
     MansionModel currentMansion;
 
 
+    PlayerWakeUpController wakeUp;
+
     void Awake()
     {
-        currentState = GameState.Playing;
+        currentState = GameState.Starting;
         Time.timeScale = 1f;
         _playerActionMap = InputActions != null ? InputActions.FindActionMap("Player", throwIfNotFound: false) : null;
-        EnableDisableInput(true);
+        EnableDisableInput(false);
         SetGameOverUiVisible(false);
+        if (HUD != null) HUD.SetActive(false);
     }
 
-    void Start()
+    System.Collections.IEnumerator Start()
     {
         if (MansionGenerator != null)
         {
@@ -107,7 +111,7 @@ public class GameManager : MonoBehaviour
         {
             EnableDisableInput(false);
             enabled = false;
-            return;
+            yield break;
         }
         if (MonsterSpawner != null)
         {
@@ -128,6 +132,20 @@ public class GameManager : MonoBehaviour
         {
             ItemSpawner.SpawnInitialItems(currentMansion, ScoreManager);
         }
+        // Every player Start must finish before sampling the lying pose.
+        yield return null;
+        wakeUp = FindFirstObjectByType<PlayerWakeUpController>();
+        if (wakeUp == null || !wakeUp.Begin(this))
+            Debug.LogError("GameManager: Unable to begin the wake-up sequence; gameplay remains locked.", this);
+    }
+
+    public void CompleteWakeUp()
+    {
+        if (currentState != GameState.Starting || wakeUp == null || wakeUp.IsRunning) return;
+        currentState = GameState.Playing;
+        EnableDisableInput(true);
+        if (HUD != null) HUD.SetActive(true);
+        Cursor.lockState = CursorLockMode.Locked; Cursor.visible = false;
     }
 
     public void RestartGame()
@@ -135,8 +153,8 @@ public class GameManager : MonoBehaviour
         ResetAgitation();
         Aggression.Reset();
         Time.timeScale = 1f;
-        currentState = GameState.Playing;
-        EnableDisableInput(true);
+        currentState = GameState.Starting;
+        EnableDisableInput(false);
         SceneManager.LoadScene(GetRestartSceneName());
     }
 
@@ -195,7 +213,7 @@ public class GameManager : MonoBehaviour
 
     public void OnPlayerDeath()
     {
-        if (currentState == GameState.GameOver)
+        if (currentState != GameState.Playing)
         {
             return;
         }

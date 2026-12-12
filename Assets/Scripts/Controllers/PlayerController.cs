@@ -66,7 +66,18 @@ public class PlayerController : MonoBehaviour
 
     bool _inventoryInputBlocked;
     PlayerItemController _items;
-    public bool GameplayInputBlocked => _inventoryInputBlocked || (_items != null && !_items.GameplayActive);
+    public bool GameplayInputBlocked => Time.timeScale <= 0f || StartupLocked || _inventoryInputBlocked || (_items != null && !_items.GameplayActive);
+    int _lookUnlockFrame;
+    public bool StartupLocked { get; private set; }
+    public bool IsInitialized => _isInitialized;
+    public Room StartingRoomForWakeUp => StartingRoom;
+    public void SetStartupLocked(bool locked)
+    {
+        StartupLocked = locked;
+        _moveInput = Vector2.zero; _isSprinting = false; _velocity = Vector3.zero; _distanceTraveled = 0;
+        sprintAgitation?.StopContinuous(); walkAgitation?.StopContinuous();
+        if (!locked) { _lookUnlockFrame = Time.frameCount + 1; _pitch = 0; GetPitchTransform().localRotation = Quaternion.identity; }
+    }
     public float Stamina => _stamina;
 
     public void SetInventoryInputBlocked(bool blocked)
@@ -161,6 +172,7 @@ public class PlayerController : MonoBehaviour
             return;
         }
 
+        if (StartupLocked) return;
         ProcessMovement();
         MaintainHeadForwardOffset();
         HeadBob();
@@ -246,7 +258,7 @@ public class PlayerController : MonoBehaviour
 
     void ProcessLook(InputValue value)
     {
-        if (GameplayInputBlocked || Cursor.lockState != CursorLockMode.Locked) return;
+        if (GameplayInputBlocked || Time.frameCount <= _lookUnlockFrame || Cursor.lockState != CursorLockMode.Locked) return;
         Vector2 input = value.Get<Vector2>();
         float mouseX = input.x * _lookSpeed;
         float mouseY = input.y * _lookSpeed;

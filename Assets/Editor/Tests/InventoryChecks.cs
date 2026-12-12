@@ -69,7 +69,7 @@ public static class InventoryChecks
         public Fixture()
         {
             var manager = new GameObject("Manager"); manager.transform.SetParent(Root.transform);
-            Manager = manager.AddComponent<GameManager>(); Manager.enabled = false;
+            Manager = manager.AddComponent<GameManager>(); Manager.enabled = false; Manager.currentState = GameState.Playing;
             var go = new GameObject("Player"); go.SetActive(false); go.transform.SetParent(Root.transform); go.transform.position = Origin;
             Player = go.AddComponent<PlayerController>(); Interactor = go.AddComponent<PlayerInteractor>(); Items = go.AddComponent<PlayerItemController>();
             var camera = new GameObject("Camera"); camera.transform.SetParent(go.transform, false); camera.transform.localPosition = Vector3.up * 2;

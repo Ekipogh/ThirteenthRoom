@@ -32,7 +32,7 @@ public static class MonsterCombatChecks
             Surface=Root.AddComponent<NavMeshSurface>(); Surface.collectObjects=CollectObjects.Children;
             Surface.useGeometry=NavMeshCollectGeometry.PhysicsColliders; Physics.SyncTransforms(); Surface.BuildNavMesh();
             var manager=new GameObject("Manager"); manager.transform.SetParent(Root.transform);
-            Manager=manager.AddComponent<GameManager>(); Manager.enabled=false;
+            Manager=manager.AddComponent<GameManager>(); Manager.enabled=false; Manager.currentState = GameState.Playing;
             var prefab=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Monsters/Monster.prefab");
             var go=UnityEngine.Object.Instantiate(prefab,Origin,Quaternion.identity,Root.transform);
             Monster=go.GetComponent<MonsterController>(); Monster.enabled=false; Monster.GameManager=Manager;

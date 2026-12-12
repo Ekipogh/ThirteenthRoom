@@ -7989,6 +7989,7 @@ GameObject:
   - component: {fileID: 1766557733807452455}
   - component: {fileID: 4493283018755752168}
   - component: {fileID: 3610272599653818160}
+  - component: {fileID: 3500080311614708245}
   m_Layer: 0
   m_Name: Player
   m_TagString: Untagged
@@ -8236,6 +8237,76 @@ MonoBehaviour:
   HoldLoop: {fileID: 7400000, guid: f98db6665315c6649ac6d96799ef4135, type: 2}
   HoldEnd: {fileID: 7400000, guid: 9b5fe9b12764bf74db10475b21ae4f0e, type: 2}
   BlendSeconds: 0.14
+  InteractionWristLimit: 30
+--- !u!114 &3500080311614708245
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6453614356037081260}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1491cb24d9161c245b4c8599beb48a34, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerWakeUpController
+  Clip: {fileID: -623603649343465320, guid: 43ed3fba40a143446967328b33944c3c, type: 3}
+  animatorSourceClip: {fileID: -623603649343465320, guid: 43ed3fba40a143446967328b33944c3c, type: 3}
+  Duration: 4
+  SettleSeconds: 0.3
+  EyeOpening:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 0.2
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 0.65
+      value: 0.35
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 0.85
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 1.2
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  EyeOffset: {x: 0, y: 0.04, z: 0.18}
+  FloorClearance: 0.12
 --- !u!1 &6834106283464222847
 GameObject:
   m_ObjectHideFlags: 0
