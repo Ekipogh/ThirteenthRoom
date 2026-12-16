@@ -68,6 +68,17 @@ public class GameManager : MonoBehaviour
 
     void Update()
     {
+        if (Keyboard.current?.escapeKey.wasPressedThisFrame == true)
+        {
+            var items = FindFirstObjectByType<PlayerItemController>();
+            if (items != null && items.IsInventoryOpen)
+                items.SetInventoryOpen(false);
+            else
+                ExitGame();
+
+            return;
+        }
+
         Aggression.DifficultyOffset = monsterDifficultyOffset;
         if (currentState == GameState.Playing) Aggression.Advance(Time.deltaTime);
     }
@@ -146,6 +157,15 @@ public class GameManager : MonoBehaviour
         EnableDisableInput(true);
         if (HUD != null) HUD.SetActive(true);
         Cursor.lockState = CursorLockMode.Locked; Cursor.visible = false;
+    }
+
+    void ExitGame()
+    {
+#if UNITY_EDITOR
+        UnityEditor.EditorApplication.isPlaying = false;
+#else
+        Application.Quit();
+#endif
     }
 
     public void RestartGame()

@@ -72,7 +72,6 @@ public class PlayerItemController : MonoBehaviour
         if (keyboard != null)
         {
             if (keyboard.iKey.wasPressedThisFrame || keyboard.tabKey.wasPressedThisFrame) { SetInventoryOpen(!IsInventoryOpen); return; }
-            if (IsInventoryOpen && keyboard.escapeKey.wasPressedThisFrame) { SetInventoryOpen(false); return; }
             for (int i = 0; i < ActiveItemSlots.Count; i++)
                 if (keyboard[(Key)((int)Key.Digit1 + i)].wasPressedThisFrame) Slots.Select(i);
         }

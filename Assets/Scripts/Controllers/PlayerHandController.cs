@@ -63,6 +63,8 @@ public class PlayerHandController : MonoBehaviour
         _poseRoot = new GameObject("HandAnimationTargets").transform; _poseRoot.SetParent(transform, false);
         _rightPose = new GameObject("RightHand").transform; _rightPose.SetParent(_poseRoot, false);
         _leftPose = new GameObject("LeftHand").transform; _leftPose.SetParent(_poseRoot, false);
+        var poseAnimator = _poseRoot.gameObject.AddComponent<Animator>();
+        poseAnimator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
     }
     void Update()
     {
