@@ -241,6 +241,7 @@ public class GameManager : MonoBehaviour
         currentState = GameState.GameOver;
         Debug.Log("Game Over!");
         Cursor.lockState = CursorLockMode.None;
+        Cursor.visible = true;
         SetGameOverUiVisible(true);
         EnableDisableInput(false);
         DisplayScore();
