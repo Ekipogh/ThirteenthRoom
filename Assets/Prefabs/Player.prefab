@@ -8254,59 +8254,19 @@ MonoBehaviour:
   animatorSourceClip: {fileID: -623603649343465320, guid: 43ed3fba40a143446967328b33944c3c, type: 3}
   Duration: 4
   SettleSeconds: 0.3
-  EyeOpening:
-    serializedVersion: 2
-    m_Curve:
-    - serializedVersion: 3
-      time: 0
-      value: 0
-      inSlope: 0
-      outSlope: 0
-      tangentMode: 0
-      weightedMode: 0
-      inWeight: 0
-      outWeight: 0
-    - serializedVersion: 3
-      time: 0.2
-      value: 0
-      inSlope: 0
-      outSlope: 0
-      tangentMode: 0
-      weightedMode: 0
-      inWeight: 0
-      outWeight: 0
-    - serializedVersion: 3
-      time: 0.65
-      value: 0.35
-      inSlope: 0
-      outSlope: 0
-      tangentMode: 0
-      weightedMode: 0
-      inWeight: 0
-      outWeight: 0
-    - serializedVersion: 3
-      time: 0.85
-      value: 0
-      inSlope: 0
-      outSlope: 0
-      tangentMode: 0
-      weightedMode: 0
-      inWeight: 0
-      outWeight: 0
-    - serializedVersion: 3
-      time: 1.2
-      value: 1
-      inSlope: 0
-      outSlope: 0
-      tangentMode: 0
-      weightedMode: 0
-      inWeight: 0
-      outWeight: 0
-    m_PreInfinity: 2
-    m_PostInfinity: 2
-    m_RotationOrder: 4
-  EyeOffset: {x: 0, y: 0.04, z: 0.18}
+  OrbitStartAngle: -65
+  OrbitEndAngle: 0
+  OrbitStartRadius: 8
+  OrbitEndRadius: 6
+  OrbitHeight: 3.5
+  FirstPersonBlendSeconds: 1.1
+  RevealSeconds: 0.35
   FloorClearance: 0.12
+  CameraCollisionRadius: 0.2
+  CameraObstructions:
+    serializedVersion: 2
+    m_Bits: 379
+  HeadHideDistance: 1.2
 --- !u!1 &6834106283464222847
 GameObject:
   m_ObjectHideFlags: 0
