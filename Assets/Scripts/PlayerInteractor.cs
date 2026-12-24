@@ -218,15 +218,6 @@ public class PlayerInteractor : MonoBehaviour
             if (collider == targetHit.collider || (targetOwner != null && owner == targetOwner))
                 continue;
 
-            // Safes deliberately disable their interaction collider when opened.
-            // Their physical hull can still enclose the visible contents.
-            if (owner is SafeInteractable safe)
-            {
-                if (safe.GetComponent<Collider>().enabled)
-                    return true;
-                continue;
-            }
-
             if (owner is DoorInteractable || owner is MainDoorsInteractable ||
                 collider.GetComponentInParent<InteractionBlocker>() != null)
                 return true;
