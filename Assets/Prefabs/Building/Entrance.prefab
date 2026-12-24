@@ -107,6 +107,7 @@ MonoBehaviour:
   itemSpawnPointsParent: {fileID: 0}
   lightObjectsParent: {fileID: 6800561772214909679}
   itemNeeds: []
+  objectRequirements: []
 --- !u!65 &4268555508046536618
 BoxCollider:
   m_ObjectHideFlags: 0
