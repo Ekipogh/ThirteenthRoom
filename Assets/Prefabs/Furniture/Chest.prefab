@@ -446,7 +446,7 @@ MonoBehaviour:
   hingeAxis: {x: -1, y: 0, z: 0}
   openAngle: 90
   openingTime: 0.5
-  interactionName: the door
+  interactionName: the lid
   keyAccess: {fileID: 0}
   openSound: {fileID: 0}
 --- !u!1 &8092425049204182805
