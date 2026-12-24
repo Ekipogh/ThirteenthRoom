@@ -2523,7 +2523,8 @@ PrefabInstance:
       value: RightStairs
       objectReference: {fileID: 0}
     m_RemovedComponents: []
-    m_RemovedGameObjects: []
+    m_RemovedGameObjects:
+    - {fileID: 4177759610408617589, guid: 7a2cd8da06efd5c4998d96b7930ce63f, type: 3}
     m_AddedGameObjects:
     - targetCorrespondingSourceObject: {fileID: 4063992258380719305, guid: 7a2cd8da06efd5c4998d96b7930ce63f, type: 3}
       insertIndex: -1
@@ -6049,6 +6050,14 @@ PrefabInstance:
     - target: {fileID: 4063992258380719305, guid: 7a2cd8da06efd5c4998d96b7930ce63f, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4175904951672980591, guid: 7a2cd8da06efd5c4998d96b7930ce63f, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -2.4999876
+      objectReference: {fileID: 0}
+    - target: {fileID: 4175904951672980591, guid: 7a2cd8da06efd5c4998d96b7930ce63f, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0.24999952
       objectReference: {fileID: 0}
     - target: {fileID: 6418310215268595497, guid: 7a2cd8da06efd5c4998d96b7930ce63f, type: 3}
       propertyPath: m_Name
