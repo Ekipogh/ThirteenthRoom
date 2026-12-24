@@ -126,9 +126,9 @@ public class ItemSpawner : MonoBehaviour
         if (instance.TryGetComponent<ITargetable>(out var targetable))        {
             targetable.TargetID = spawnDefinition.targetID;
         }
-        if (instance.TryGetComponent<SafeKey>(out var safeKey))
+        if (instance.TryGetComponent<KeyPickup>(out var key))
         {
-            safeKey.SafeNumber = spawnDefinition.SafeNumber;
+            key.TargetLabel = spawnDefinition.TargetLabel;
         }
         spawnPoint.MarkAsOccupied();
     }

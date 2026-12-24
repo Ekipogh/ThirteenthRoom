@@ -955,8 +955,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 05d8e3d25a8105640b4d689a5c00494c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::FurnitureDoorInteractable
-  OpeningTime: 1
-  IsHingeOnLeft: 0
+  openAngle: -90
+  openingTime: 1
 --- !u!1 &7966737914175918982
 GameObject:
   m_ObjectHideFlags: 0
@@ -1173,5 +1173,5 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 05d8e3d25a8105640b4d689a5c00494c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::FurnitureDoorInteractable
-  OpeningTime: 1
-  IsHingeOnLeft: 1
+  openAngle: 90
+  openingTime: 1

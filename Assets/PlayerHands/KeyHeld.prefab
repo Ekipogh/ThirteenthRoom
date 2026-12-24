@@ -12,7 +12,7 @@ GameObject:
   - component: {fileID: 3333295513339207090}
   - component: {fileID: 6695636022669770833}
   m_Layer: 2
-  m_Name: safekeysHeld
+  m_Name: KeyHeld
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

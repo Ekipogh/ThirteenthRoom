@@ -149,7 +149,7 @@ GameObject:
   - component: {fileID: 7216522949304590953}
   - component: {fileID: 230575989513056283}
   - component: {fileID: 3547547503266585025}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: SM_Prop_Dresser_01_Drawer_02
   m_TagString: Untagged
   m_Icon: {fileID: 0}

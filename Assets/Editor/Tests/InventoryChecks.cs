@@ -204,15 +204,15 @@ public static class InventoryChecks
             f.Items.SetInventoryOpen(true);
             Check(Get<TMPro.TextMeshProUGUI>(ui.InventoryPanel.Find("ActiveSlot9").GetComponent<InventoryCellUI>(), "_name").text == "", "Empty slots show no Empty label");
             var keyDefinition = ScriptableObject.CreateInstance<ItemDefinition>();
-            keyDefinition.DisplayName = "Safe Key";
+            keyDefinition.DisplayName = "Key";
             keyDefinition.InventoryDetail = "An old key";
             try
             {
-                var keyObject = new GameObject("Numbered key", typeof(SafeKey));
+                var keyObject = new GameObject("Numbered key", typeof(KeyPickup));
                 keyObject.transform.SetParent(f.Root.transform);
-                var keyPickup = keyObject.GetComponent<SafeKey>();
+                var keyPickup = keyObject.GetComponent<KeyPickup>();
                 typeof(ItemPickup).GetField("itemDefinition", Private).SetValue(keyPickup, keyDefinition);
-                keyPickup.TargetID = "private-safe-a"; keyPickup.SafeNumber = 2;
+                keyPickup.TargetID = "private-safe-a"; keyPickup.TargetLabel = "Safe #2";
                 keyPickup.Interact(f.Interactor);
                 var keyEntry = new InventoryEntry(keyDefinition, "private-safe-a");
                 f.Items.Inventory.AddInstanceItem(keyDefinition, "private-safe-b", "Safe #3");

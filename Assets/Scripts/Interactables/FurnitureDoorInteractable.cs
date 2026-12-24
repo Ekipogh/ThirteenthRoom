@@ -1,66 +1,75 @@
 using UnityEngine;
 
-class FurnitureDoorInteractable : MonoBehaviour, IInteractable
+public class FurnitureDoorInteractable : MonoBehaviour, IInteractable
 {
-    [SerializeField] private float OpeningTime = 1f;
-    private float openAngle;
-    private float closedAngle;
-    private const float swingAngle = 90f;
-    private const float AngleEpsilon = 0.1f;
+    [SerializeField] private Vector3 hingeAxis = Vector3.up;
+    [SerializeField] private float openAngle = 90f;
+    [SerializeField, Min(0.01f)] private float openingTime = 1f;
+    [SerializeField] private string interactionName = "the door";
+    [SerializeField] private MonoBehaviour keyAccess;
+    [SerializeField] private AudioClip openSound;
 
-    private float targetAngle;
-
-    private bool isOpening;
+    private Quaternion closedRotation;
+    private float currentAngle;
     private bool isOpen;
+    private bool isMoving;
 
-    private float speed;
-
-    [SerializeField] private bool IsHingeOnLeft = true;
-
-    void Awake()
+    private void Awake()
     {
-        closedAngle = transform.localEulerAngles.y;
-        openAngle = closedAngle + swingAngle * (IsHingeOnLeft ? 1 : -1);
-        speed = swingAngle / OpeningTime;
+        closedRotation = transform.localRotation;
     }
 
     public string GetInteractionPrompt(PlayerInteractor playerInteractor)
     {
-        return IsOpen() ? "Press E to close the door" : "Press E to open the door";
+        IKeyAccess access = keyAccess as IKeyAccess;
+        string label = access?.InteractionName;
+        if (string.IsNullOrWhiteSpace(label))
+            label = string.IsNullOrWhiteSpace(interactionName) ? "the door" : interactionName;
+
+        if (access != null)
+        {
+            if (isOpen)
+                return $"Close {label}";
+
+            if (access.CanAccess(playerInteractor.Inventory))
+                return $"Open {label}";
+
+            return $"{char.ToUpperInvariant(label[0])}{label.Substring(1)} is locked";
+        }
+
+        return isOpen ? $"Press E to close {label}" : $"Press E to open {label}";
     }
 
     public bool Interact(PlayerInteractor playerInteractor)
     {
-        targetAngle = isOpen ? closedAngle : openAngle;
-        isOpening = true;
+        if (!isActiveAndEnabled || isMoving ||
+            hingeAxis.sqrMagnitude < 0.0001f || Mathf.Approximately(openAngle, 0f))
+            return false;
+
+        if (keyAccess != null &&
+            (!(keyAccess is IKeyAccess access) || !access.TryUnlock(playerInteractor.Inventory)))
+            return false;
+
+        isOpen = !isOpen;
+        isMoving = true;
+        if (isOpen && openSound != null)
+            AudioSource.PlayClipAtPoint(openSound, transform.position);
         return true;
     }
 
-    private bool IsCloseToTarget(float targetAngle)
+    private void Update()
     {
-        return Mathf.Abs(Mathf.DeltaAngle(transform.localEulerAngles.y, targetAngle)) < AngleEpsilon;
-    }
+        if (!isMoving)
+            return;
 
-    private bool IsOpen()
-    {
-        if (isOpening)
-            return IsCloseToTarget(openAngle);
-        return isOpen;
-    }
+        float targetAngle = isOpen ? openAngle : 0f;
+        float angularSpeed = Mathf.Abs(openAngle) / Mathf.Max(0.01f, openingTime);
+        currentAngle = Mathf.MoveTowards(currentAngle, targetAngle, angularSpeed * Time.deltaTime);
+        transform.localRotation = closedRotation * Quaternion.AngleAxis(currentAngle, hingeAxis);
 
-    void Update()
-    {
-        if (isOpening)
-        {
-            Vector3 angles = transform.localEulerAngles;
-            angles.y = Mathf.MoveTowardsAngle(angles.y, targetAngle, speed * Time.deltaTime);
-            transform.localEulerAngles = angles;
+        if (currentAngle != targetAngle)
+            return;
 
-            if (IsCloseToTarget(targetAngle))
-            {
-                isOpen = IsOpen();
-                isOpening = false;
-            }
-        }
+        isMoving = false;
     }
 }

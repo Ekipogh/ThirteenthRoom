@@ -6,5 +6,5 @@ public class SpawnItemDefinition : ScriptableObject
     public ItemDefinition ItemDefinition;
     public GameObject ItemPrefab;
     public string targetID;
-    [System.NonSerialized] public int SafeNumber;
+    [System.NonSerialized] public string TargetLabel;
 }
