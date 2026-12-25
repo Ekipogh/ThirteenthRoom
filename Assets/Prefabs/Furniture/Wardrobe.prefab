@@ -247,7 +247,8 @@ MonoBehaviour:
   openingTime: 1
   interactionName: the door
   keyAccess: {fileID: 0}
-  openSound: {fileID: 0}
+  openSound: {fileID: 8300000, guid: f677351afc9770e42aee78010e4f2765, type: 3}
+  closeSound: {fileID: 8300000, guid: 67708b77846437f4aa8e55a2246d1844, type: 3}
 --- !u!1 &3573834106204477034
 GameObject:
   m_ObjectHideFlags: 0
@@ -378,7 +379,8 @@ MonoBehaviour:
   openingTime: 1
   interactionName: the door
   keyAccess: {fileID: 0}
-  openSound: {fileID: 0}
+  openSound: {fileID: 8300000, guid: f677351afc9770e42aee78010e4f2765, type: 3}
+  closeSound: {fileID: 8300000, guid: 67708b77846437f4aa8e55a2246d1844, type: 3}
 --- !u!1 &3574018347666335148
 GameObject:
   m_ObjectHideFlags: 0
@@ -509,7 +511,8 @@ MonoBehaviour:
   openingTime: 1
   interactionName: the door
   keyAccess: {fileID: 0}
-  openSound: {fileID: 0}
+  openSound: {fileID: 8300000, guid: f677351afc9770e42aee78010e4f2765, type: 3}
+  closeSound: {fileID: 8300000, guid: 67708b77846437f4aa8e55a2246d1844, type: 3}
 --- !u!1 &3574123663482600834
 GameObject:
   m_ObjectHideFlags: 0
@@ -640,4 +643,5 @@ MonoBehaviour:
   openingTime: 1
   interactionName: the door
   keyAccess: {fileID: 0}
-  openSound: {fileID: 0}
+  openSound: {fileID: 8300000, guid: f677351afc9770e42aee78010e4f2765, type: 3}
+  closeSound: {fileID: 8300000, guid: 67708b77846437f4aa8e55a2246d1844, type: 3}

@@ -263,6 +263,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::DrawerInteractable
   openingTime: 1
   OpeiningDistance: 0.4
+  openAudio: {fileID: 8300000, guid: c95d154077d392547b248199d65e347d, type: 3}
+  closeAudio: {fileID: 8300000, guid: c9f9e6cf438cca4428843c78324093f7, type: 3}
 --- !u!1 &7238372381257466335
 GameObject:
   m_ObjectHideFlags: 0
@@ -369,6 +371,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::DrawerInteractable
   openingTime: 1
   OpeiningDistance: 0.4
+  openAudio: {fileID: 8300000, guid: c95d154077d392547b248199d65e347d, type: 3}
+  closeAudio: {fileID: 8300000, guid: c9f9e6cf438cca4428843c78324093f7, type: 3}
 --- !u!65 &6266458046187262861
 BoxCollider:
   m_ObjectHideFlags: 0
