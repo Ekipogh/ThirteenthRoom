@@ -3,8 +3,6 @@ using System.Collections.Generic;
 
 public class ItemSpawner : MonoBehaviour
 {
-    [SerializeField] Transform itemParent;
-
     public void SpawnInitialItems(MansionModel mansion, ScoreManager scoreManager = null)
     {
         if (mansion == null)
@@ -61,14 +59,15 @@ public class ItemSpawner : MonoBehaviour
     private static List<ItemSpawnPoint> CollectSpawnPoints(MansionModel mansion)
     {
         List<ItemSpawnPoint> spawnPoints = new();
+        HashSet<Room> visitedRooms = new();
         foreach (Room room in mansion.Rooms)
         {
-            if (room == null)
+            if (room == null || !room.gameObject.activeInHierarchy || !visitedRooms.Add(room))
             {
                 continue;
             }
 
-            ItemSpawnPoint[] roomSpawnPoints = room.GetItemSpawnPoints();
+            List<ItemSpawnPoint> roomSpawnPoints = room.GetItemSpawnPoints();
             spawnPoints.AddRange(roomSpawnPoints);
         }
 
@@ -121,9 +120,10 @@ public class ItemSpawner : MonoBehaviour
             return;
         }
 
-        var instance = Instantiate(spawnDefinition.ItemPrefab, spawnPoint.transform.position, Quaternion.identity, itemParent);
+        var instance = Instantiate(spawnDefinition.ItemPrefab, spawnPoint.transform.position, Quaternion.identity, spawnPoint.transform);
         if (scoreManager != null) scoreManager.BindHierarchy(instance);
-        if (instance.TryGetComponent<ITargetable>(out var targetable))        {
+        if (instance.TryGetComponent<ITargetable>(out var targetable))
+        {
             targetable.TargetID = spawnDefinition.targetID;
         }
         if (instance.TryGetComponent<KeyPickup>(out var key))

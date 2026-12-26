@@ -1,8 +1,12 @@
+using System;
+
+[Flags]
 public enum ItemCategory
 {
-    TaskItem,
-    KeyItem,
-    Consumable,
-    Valuable,
-    Any,
+    None = 0,
+    TaskItem = 1 << 0,
+    KeyItem = 1 << 1,
+    Consumable = 1 << 2,
+    Valuable = 1 << 3,
+    Any = ~0
 }

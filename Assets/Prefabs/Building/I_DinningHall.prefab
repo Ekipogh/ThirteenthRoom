@@ -3293,7 +3293,9 @@ MonoBehaviour:
   roomType: 4
   itemSpawnPointsParent: {fileID: 0}
   lightObjectsParent: {fileID: 8461988537539323621}
+  furnishingsParent: {fileID: 7044175166894385469}
   itemNeeds: []
+  objectRequirements: []
 --- !u!65 &1920220044730842448
 BoxCollider:
   m_ObjectHideFlags: 0

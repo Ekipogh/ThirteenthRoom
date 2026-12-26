@@ -16,7 +16,7 @@ MonoBehaviour:
   DisplayName: Bullets
   InventoryDetail: 
   ItemIcon: {fileID: 21300000, guid: e7f7274e0f2639c44af00559e3738da4, type: 3}
-  Category: 3
+  Category: 2
   IsUnique: 0
   IsConsumable: 1
   ScoreOnPickup: 0

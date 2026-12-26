@@ -937,6 +937,7 @@ MonoBehaviour:
   offEmissionColor: {r: 0, g: 0, b: 0, a: 1}
   IsOn: 1
   IsPowered: 1
+  IsBroken: 0
 --- !u!1 &2123276249775677493
 GameObject:
   m_ObjectHideFlags: 0
@@ -1081,6 +1082,7 @@ MonoBehaviour:
   roomType: 3
   itemSpawnPointsParent: {fileID: 0}
   lightObjectsParent: {fileID: 143366889357936769}
+  furnishingsParent: {fileID: 5916916157851985258}
   itemNeeds: []
   objectRequirements: []
 --- !u!65 &4777733418281094108
@@ -2235,6 +2237,7 @@ MonoBehaviour:
   offEmissionColor: {r: 0, g: 0, b: 0, a: 1}
   IsOn: 1
   IsPowered: 1
+  IsBroken: 0
 --- !u!1 &5384271737232709623
 GameObject:
   m_ObjectHideFlags: 0
@@ -3750,7 +3753,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8089436303806608271, guid: ac4f805f5109fcf4abc68ee41c295b13, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 0
+      value: 0.167
       objectReference: {fileID: 0}
     - target: {fileID: 8089436303806608271, guid: ac4f805f5109fcf4abc68ee41c295b13, type: 3}
       propertyPath: m_LocalPosition.z

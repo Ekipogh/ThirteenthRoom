@@ -16,7 +16,7 @@ MonoBehaviour:
   DisplayName: Potion
   InventoryDetail: 
   ItemIcon: {fileID: 21300000, guid: c07b0753ecc26e749b2cb6e9a651fc33, type: 3}
-  Category: 2
+  Category: 4
   IsUnique: 0
   IsConsumable: 1
   ScoreOnPickup: 0

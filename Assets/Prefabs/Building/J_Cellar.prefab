@@ -637,6 +637,7 @@ MonoBehaviour:
   roomType: 3
   itemSpawnPointsParent: {fileID: 0}
   lightObjectsParent: {fileID: 6800561772214909679}
+  furnishingsParent: {fileID: 5116723209187226709}
   itemNeeds: []
   objectRequirements: []
 --- !u!65 &3349321167222523155
@@ -1002,10 +1003,10 @@ Transform:
   - {fileID: 2951453547431034654}
   - {fileID: 5889057735806050013}
   - {fileID: 4737210173719604520}
-  - {fileID: 5228279938109457810}
-  - {fileID: 8206847294946444741}
+  - {fileID: 6913764439367820420}
+  - {fileID: 7392835694831822035}
   - {fileID: 9028983133082156070}
-  - {fileID: 8339071883461353143}
+  - {fileID: 7261598605768048545}
   - {fileID: 3641157402321451782}
   - {fileID: 3512115129791813056}
   - {fileID: 5331910693091494269}
@@ -3457,10 +3458,6 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 8477458729883092070}
     m_Modifications:
-    - target: {fileID: 1691864133119258910, guid: fc90263696111a844907007db5ecc16b, type: 3}
-      propertyPath: m_Name
-      value: SM_Prop_Lockbox_01
-      objectReference: {fileID: 0}
     - target: {fileID: 1689757251437066726, guid: fc90263696111a844907007db5ecc16b, type: 3}
       propertyPath: m_LocalScale.x
       value: 3
@@ -3517,12 +3514,16 @@ PrefabInstance:
       propertyPath: m_ConstrainProportionsScale
       value: 1
       objectReference: {fileID: 0}
+    - target: {fileID: 1691864133119258910, guid: fc90263696111a844907007db5ecc16b, type: 3}
+      propertyPath: m_Name
+      value: SM_Prop_Lockbox_01
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: fc90263696111a844907007db5ecc16b, type: 3}
---- !u!4 &5228279938109457810 stripped
+--- !u!4 &6913764439367820420 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 1689757251437066726, guid: fc90263696111a844907007db5ecc16b, type: 3}
   m_PrefabInstance: {fileID: 5224625697598004578}
@@ -4826,10 +4827,6 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 8477458729883092070}
     m_Modifications:
-    - target: {fileID: 1691864133119258910, guid: fc90263696111a844907007db5ecc16b, type: 3}
-      propertyPath: m_Name
-      value: SM_Prop_Lockbox_01 (1)
-      objectReference: {fileID: 0}
     - target: {fileID: 1689757251437066726, guid: fc90263696111a844907007db5ecc16b, type: 3}
       propertyPath: m_LocalScale.x
       value: 3
@@ -4886,12 +4883,16 @@ PrefabInstance:
       propertyPath: m_ConstrainProportionsScale
       value: 1
       objectReference: {fileID: 0}
+    - target: {fileID: 1691864133119258910, guid: fc90263696111a844907007db5ecc16b, type: 3}
+      propertyPath: m_Name
+      value: SM_Prop_Lockbox_01 (1)
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: fc90263696111a844907007db5ecc16b, type: 3}
---- !u!4 &8206847294946444741 stripped
+--- !u!4 &7392835694831822035 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 1689757251437066726, guid: fc90263696111a844907007db5ecc16b, type: 3}
   m_PrefabInstance: {fileID: 8208823663551356213}
@@ -4904,10 +4905,6 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 8477458729883092070}
     m_Modifications:
-    - target: {fileID: 1691864133119258910, guid: fc90263696111a844907007db5ecc16b, type: 3}
-      propertyPath: m_Name
-      value: SM_Prop_Lockbox_01 (3)
-      objectReference: {fileID: 0}
     - target: {fileID: 1689757251437066726, guid: fc90263696111a844907007db5ecc16b, type: 3}
       propertyPath: m_LocalScale.x
       value: 3
@@ -4964,12 +4961,16 @@ PrefabInstance:
       propertyPath: m_ConstrainProportionsScale
       value: 1
       objectReference: {fileID: 0}
+    - target: {fileID: 1691864133119258910, guid: fc90263696111a844907007db5ecc16b, type: 3}
+      propertyPath: m_Name
+      value: SM_Prop_Lockbox_01 (3)
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: fc90263696111a844907007db5ecc16b, type: 3}
---- !u!4 &8339071883461353143 stripped
+--- !u!4 &7261598605768048545 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 1689757251437066726, guid: fc90263696111a844907007db5ecc16b, type: 3}
   m_PrefabInstance: {fileID: 8337667253408187975}

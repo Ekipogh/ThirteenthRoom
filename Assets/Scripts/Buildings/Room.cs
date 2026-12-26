@@ -68,7 +68,6 @@ public class Room : MonoBehaviour
     [SerializeField] protected RoomType roomType;
 
     [Header("Child Containers")]
-    [SerializeField] GameObject itemSpawnPointsParent;
     [SerializeField] GameObject lightObjectsParent;
 
     [Header("Items")]
@@ -145,19 +144,6 @@ public class Room : MonoBehaviour
             else
             {
                 Debug.LogWarning($"Room '{name}' is missing a reference to lightObjectsParent and could not find a child at 'Objects/Lights'.");
-            }
-        }
-        if (!itemSpawnPointsParent)
-        {
-            // root.ItemSpawnPoints
-            var itemSpawnPoints = transform.Find("ItemSpawnPoints");
-            if (itemSpawnPoints != null)
-            {
-                itemSpawnPointsParent = itemSpawnPoints.gameObject;
-            }
-            else
-            {
-                Debug.LogWarning($"Room '{name}' is missing a reference to itemSpawnPointsParent and could not find a child at 'ItemSpawnPoints'.");
             }
         }
         if (itemNeeds != null && itemNeeds.Count > 0)
@@ -373,15 +359,18 @@ public class Room : MonoBehaviour
         };
     }
 
-    public ItemSpawnPoint[] GetItemSpawnPoints()
+    public List<ItemSpawnPoint> GetItemSpawnPoints()
     {
-        if (itemSpawnPointsParent == null)
+        List<ItemSpawnPoint> spawnPoints = new();
+        foreach (ItemSpawnPoint spawnPoint in GetComponentsInChildren<ItemSpawnPoint>())
         {
-            Debug.LogWarning($"Room '{name}' is missing a reference to itemSpawnPointsParent.");
-            return Array.Empty<ItemSpawnPoint>();
+            if (spawnPoint.GetComponentInParent<Room>() == this)
+            {
+                spawnPoints.Add(spawnPoint);
+            }
         }
 
-        return itemSpawnPointsParent.GetComponentsInChildren<ItemSpawnPoint>();
+        return spawnPoints;
     }
 
     public void RequestItem(SpawnItemDefinition item)

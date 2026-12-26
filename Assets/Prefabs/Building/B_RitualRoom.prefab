@@ -559,6 +559,7 @@ MonoBehaviour:
   roomType: 0
   itemSpawnPointsParent: {fileID: 0}
   lightObjectsParent: {fileID: 6800561772214909679}
+  furnishingsParent: {fileID: 6957491202852074277}
   itemNeeds: []
   objectRequirements: []
 --- !u!65 &1831243847106615249
@@ -688,6 +689,7 @@ MonoBehaviour:
   offEmissionColor: {r: 0, g: 0, b: 0, a: 1}
   IsOn: 1
   IsPowered: 1
+  IsBroken: 0
 --- !u!1 &3899923318369604524
 GameObject:
   m_ObjectHideFlags: 0
