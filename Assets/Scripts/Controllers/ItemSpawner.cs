@@ -59,9 +59,10 @@ public class ItemSpawner : MonoBehaviour
     private static List<ItemSpawnPoint> CollectSpawnPoints(MansionModel mansion)
     {
         List<ItemSpawnPoint> spawnPoints = new();
+        HashSet<Room> visitedRooms = new();
         foreach (Room room in mansion.Rooms)
         {
-            if (room == null)
+            if (room == null || !room.gameObject.activeInHierarchy || !visitedRooms.Add(room))
             {
                 continue;
             }

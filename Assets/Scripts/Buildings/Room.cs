@@ -68,9 +68,7 @@ public class Room : MonoBehaviour
     [SerializeField] protected RoomType roomType;
 
     [Header("Child Containers")]
-    [SerializeField] GameObject itemSpawnPointsParent;
     [SerializeField] GameObject lightObjectsParent;
-    [SerializeField] GameObject furnishingsParent;
 
     [Header("Items")]
     private List<SpawnItemDefinition> _requestedItems = new();
@@ -146,19 +144,6 @@ public class Room : MonoBehaviour
             else
             {
                 Debug.LogWarning($"Room '{name}' is missing a reference to lightObjectsParent and could not find a child at 'Objects/Lights'.");
-            }
-        }
-        if (!itemSpawnPointsParent)
-        {
-            // root.ItemSpawnPoints
-            var itemSpawnPoints = transform.Find("ItemSpawnPoints");
-            if (itemSpawnPoints != null)
-            {
-                itemSpawnPointsParent = itemSpawnPoints.gameObject;
-            }
-            else
-            {
-                Debug.LogWarning($"Room '{name}' is missing a reference to itemSpawnPointsParent and could not find a child at 'ItemSpawnPoints'.");
             }
         }
         if (itemNeeds != null && itemNeeds.Count > 0)
@@ -376,26 +361,14 @@ public class Room : MonoBehaviour
 
     public List<ItemSpawnPoint> GetItemSpawnPoints()
     {
-        if (itemSpawnPointsParent == null)
-        {
-            Debug.LogWarning($"Room '{name}' is missing a reference to itemSpawnPointsParent.");
-            return new List<ItemSpawnPoint>();
-        }
         List<ItemSpawnPoint> spawnPoints = new();
-
-        // Furniture spawn points
-        if (furnishingsParent != null)
+        foreach (ItemSpawnPoint spawnPoint in GetComponentsInChildren<ItemSpawnPoint>())
         {
-            foreach (Transform furniture in furnishingsParent.transform)
+            if (spawnPoint.GetComponentInParent<Room>() == this)
             {
-                var furnitureSpawnPoints = furniture.GetComponentsInChildren<ItemSpawnPoint>(true);
-                foreach (var spawnPoint in furnitureSpawnPoints)
-                {
-                    spawnPoints.Add(spawnPoint);
-                }
+                spawnPoints.Add(spawnPoint);
             }
         }
-        spawnPoints.AddRange(itemSpawnPointsParent.GetComponentsInChildren<ItemSpawnPoint>(true));
 
         return spawnPoints;
     }
