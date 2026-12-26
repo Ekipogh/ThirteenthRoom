@@ -288,6 +288,7 @@ MonoBehaviour:
   roomType: 5
   itemSpawnPointsParent: {fileID: 0}
   lightObjectsParent: {fileID: 6800561772214909679}
+  furnishingsParent: {fileID: 1999181365777900100}
   itemNeeds: []
   objectRequirements: []
   NorthWall: {fileID: 3999860527825964869}
@@ -802,6 +803,7 @@ MonoBehaviour:
   offEmissionColor: {r: 0, g: 0, b: 0, a: 1}
   IsOn: 1
   IsPowered: 1
+  IsBroken: 0
 --- !u!1001 &7313907472042974
 PrefabInstance:
   m_ObjectHideFlags: 0

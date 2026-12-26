@@ -16,7 +16,7 @@ MonoBehaviour:
   DisplayName: Gun
   InventoryDetail: 
   ItemIcon: {fileID: 21300000, guid: 6d219b6b6cc8d3e46b83f381e1a32b70, type: 3}
-  Category: 3
+  Category: 2
   IsUnique: 1
   IsConsumable: 0
   ScoreOnPickup: 0

@@ -57,7 +57,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: aa13fb189b9794e4fb364d7ce3f8d2ff, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ItemSpawnPoint
-  _itemCategory: 1
+  _itemCategories: 13
   _available: 1
 --- !u!1 &312558261656852077
 GameObject:
@@ -712,6 +712,7 @@ MonoBehaviour:
   roomType: 0
   itemSpawnPointsParent: {fileID: 322509254994864589}
   lightObjectsParent: {fileID: 6800561772214909679}
+  furnishingsParent: {fileID: 3744317134649376725}
   itemNeeds: []
   objectRequirements: []
 --- !u!65 &4212558783360315625
@@ -1448,7 +1449,7 @@ Transform:
   m_GameObject: {fileID: 7018417731519448173}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 24.401989, y: 0.6510099, z: -6.2483597}
+  m_LocalPosition: {x: 23.651989, y: 0.6510099, z: -6.2483597}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -1478,7 +1479,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: aa13fb189b9794e4fb364d7ce3f8d2ff, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ItemSpawnPoint
-  _itemCategory: 1
+  _itemCategories: 13
   _available: 1
 --- !u!1 &7222103704935519830
 GameObject:
@@ -1854,7 +1855,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 712299937158896688, guid: 0cc033322c216f6468ac918c54622d0d, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 8.30199
+      value: 8.80199
       objectReference: {fileID: 0}
     - target: {fileID: 712299937158896688, guid: 0cc033322c216f6468ac918c54622d0d, type: 3}
       propertyPath: m_LocalPosition.y
@@ -1899,6 +1900,10 @@ PrefabInstance:
     - target: {fileID: 3580986910451035821, guid: 0cc033322c216f6468ac918c54622d0d, type: 3}
       propertyPath: _itemCategory
       value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 3580986910451035821, guid: 0cc033322c216f6468ac918c54622d0d, type: 3}
+      propertyPath: _itemCategories
+      value: 13
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []

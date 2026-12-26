@@ -167,7 +167,10 @@ public class MansionGenerator : MonoBehaviour
         var initialSpawnItemDefinitions = new List<SpawnItemDefinition>();
         foreach (ItemNeed itemNeed in itemNeeds)
         {
-            initialSpawnItemDefinitions.Add(itemNeed.Item);
+            for (int i = 0; i < itemNeed.Quantity; i++)
+            {
+                initialSpawnItemDefinitions.Add(itemNeed.Item);
+            }
         }
 
         return initialSpawnItemDefinitions;

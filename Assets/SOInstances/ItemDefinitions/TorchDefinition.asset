@@ -16,7 +16,7 @@ MonoBehaviour:
   DisplayName: Torch
   InventoryDetail: 
   ItemIcon: {fileID: 0}
-  Category: 3
+  Category: 2
   IsUnique: 1
   IsConsumable: 0
   ScoreOnPickup: 0

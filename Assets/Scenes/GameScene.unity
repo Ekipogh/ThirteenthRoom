@@ -1155,7 +1155,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: dbbe178a2ad9eb34493e5e500e6e31cb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ItemSpawner
-  itemParent: {fileID: 1457791168}
+  itemParent: {fileID: 0}
 --- !u!1 &969880889
 GameObject:
   m_ObjectHideFlags: 0
@@ -1910,37 +1910,6 @@ MonoBehaviour:
   PlayerAudioManager: {fileID: 5398166369954464038}
   GameManager: {fileID: 156132637}
   Floors: {fileID: 243102481}
---- !u!1 &1457791167
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1457791168}
-  m_Layer: 0
-  m_Name: Items
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &1457791168
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1457791167}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1512503412
 GameObject:
   m_ObjectHideFlags: 0
@@ -2375,9 +2344,9 @@ MonoBehaviour:
   - Item: {fileID: 11400000, guid: d1612f71b6ff2764095cc7be07830465, type: 2}
     Quantity: 1
   - Item: {fileID: 11400000, guid: 70e70f8e653d4624f8585487718e5adc, type: 2}
-    Quantity: 1
-  - Item: {fileID: 11400000, guid: 70e70f8e653d4624f8585487718e5adc, type: 2}
-    Quantity: 1
+    Quantity: 2
+  - Item: {fileID: 11400000, guid: 5f3dadccc1fbed940b60b1f7ad761b01, type: 2}
+    Quantity: 5
 --- !u!1 &1874722950
 GameObject:
   m_ObjectHideFlags: 0
@@ -2714,4 +2683,3 @@ SceneRoots:
   - {fileID: 974382920}
   - {fileID: 1562666538}
   - {fileID: 866470456}
-  - {fileID: 1457791168}

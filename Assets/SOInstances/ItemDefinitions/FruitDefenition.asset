@@ -16,7 +16,7 @@ MonoBehaviour:
   DisplayName: Little Berry Fruit
   InventoryDetail: 
   ItemIcon: {fileID: 21300000, guid: 1ebd7aa5da31bad4ab549742bebf93f6, type: 3}
-  Category: 0
+  Category: 8
   IsUnique: 0
   IsConsumable: 1
   ScoreOnPickup: 0

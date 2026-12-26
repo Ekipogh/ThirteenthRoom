@@ -569,6 +569,7 @@ MonoBehaviour:
   roomType: 1
   itemSpawnPointsParent: {fileID: 740476574645963079}
   lightObjectsParent: {fileID: 6800561772214909679}
+  furnishingsParent: {fileID: 6793074815865618280}
   itemNeeds: []
   objectRequirements: []
 --- !u!65 &6839703096496639273
@@ -2014,6 +2015,7 @@ MonoBehaviour:
   offEmissionColor: {r: 0, g: 0, b: 0, a: 1}
   IsOn: 1
   IsPowered: 1
+  IsBroken: 0
 --- !u!1 &5265952166484958778
 GameObject:
   m_ObjectHideFlags: 0
@@ -2335,6 +2337,7 @@ MonoBehaviour:
   offEmissionColor: {r: 0, g: 0, b: 0, a: 1}
   IsOn: 1
   IsPowered: 1
+  IsBroken: 0
 --- !u!1 &6789476355678623928
 GameObject:
   m_ObjectHideFlags: 0
@@ -2451,6 +2454,7 @@ Transform:
   - {fileID: 1814267812964094805}
   - {fileID: 3351208103788105014}
   - {fileID: 1639167907134208001}
+  - {fileID: 7264583422693826820}
   - {fileID: 6914286055631201065}
   m_Father: {fileID: 7397950500092138010}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
@@ -2651,7 +2655,6 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 7264583422693826820}
   - {fileID: 8865681789075264501}
   m_Father: {fileID: 7397950500092138010}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
@@ -5391,6 +5394,10 @@ PrefabInstance:
       propertyPath: _itemCategory
       value: 3
       objectReference: {fileID: 0}
+    - target: {fileID: 3580986910451035821, guid: 0cc033322c216f6468ac918c54622d0d, type: 3}
+      propertyPath: _itemCategories
+      value: 2
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -6400,7 +6407,7 @@ PrefabInstance:
   serializedVersion: 2
   m_Modification:
     serializedVersion: 3
-    m_TransformParent: {fileID: 4324065105524368700}
+    m_TransformParent: {fileID: 3445222596644550545}
     m_Modifications:
     - target: {fileID: 1141229244393438318, guid: d868302ef4efcb74bbf08c3b84d56a5d, type: 3}
       propertyPath: m_LocalPosition.x

@@ -946,6 +946,7 @@ MonoBehaviour:
   roomType: 0
   itemSpawnPointsParent: {fileID: 0}
   lightObjectsParent: {fileID: 7237949620925276528}
+  furnishingsParent: {fileID: 8917078882599357527}
   itemNeeds: []
   objectRequirements: []
 --- !u!65 &4336209230563014358
