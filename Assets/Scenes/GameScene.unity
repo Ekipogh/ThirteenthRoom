@@ -1155,7 +1155,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: dbbe178a2ad9eb34493e5e500e6e31cb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ItemSpawner
-  itemParent: {fileID: 0}
 --- !u!1 &969880889
 GameObject:
   m_ObjectHideFlags: 0
@@ -2345,8 +2344,6 @@ MonoBehaviour:
     Quantity: 1
   - Item: {fileID: 11400000, guid: 70e70f8e653d4624f8585487718e5adc, type: 2}
     Quantity: 2
-  - Item: {fileID: 11400000, guid: 5f3dadccc1fbed940b60b1f7ad761b01, type: 2}
-    Quantity: 5
 --- !u!1 &1874722950
 GameObject:
   m_ObjectHideFlags: 0
