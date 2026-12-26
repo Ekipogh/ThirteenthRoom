@@ -34,10 +34,10 @@ public class DrawerInteractable : MonoBehaviour, IInteractable
             target = Approximately(target, openLocalPosition) ? closedLocalPosition : openLocalPosition;
         else
             target = IsOpen() ? closedLocalPosition : openLocalPosition;
-        if (IsOpen() && closeAudio != null)
-            AudioSource.PlayClipAtPoint(closeAudio, transform.position);
-        if (!IsOpen() && openAudio != null)
+        if (Approximately(target, openLocalPosition) && openAudio != null)
             AudioSource.PlayClipAtPoint(openAudio, transform.position);
+        else if (!Approximately(target, openLocalPosition) && closeAudio != null)
+            AudioSource.PlayClipAtPoint(closeAudio, transform.position);
         isOpening = true;
         return true;
     }
