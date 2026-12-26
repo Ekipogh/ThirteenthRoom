@@ -1,3 +1,4 @@
+using System.Collections;
 using UnityEngine;
 
 public class LightObject : MonoBehaviour
@@ -15,6 +16,21 @@ public class LightObject : MonoBehaviour
     [Header("State")]
     public bool IsOn = true;
     public bool IsPowered = true;
+    public bool IsBroken = false;
+
+    private float recoveryTime = -1f;
+    private Coroutine recovery;
+
+    public bool IsLit => isActiveAndEnabled && IsOn && IsPowered && !IsBroken;
+
+    public Vector3 BulbPosition
+    {
+        get
+        {
+            Light bulb = lights != null ? lights.GetComponentInChildren<Light>() : null;
+            return bulb != null ? bulb.transform.position : transform.position;
+        }
+    }
 
     Renderer[] _modelRenderers;
     MaterialPropertyBlock _propertyBlock;
@@ -33,6 +49,41 @@ public class LightObject : MonoBehaviour
         ApplyLightState();
     }
 
+    public bool TryBreakLight(float delay)
+    {
+        if (!IsLit)
+            return false;
+
+        IsBroken = true;
+        recoveryTime = Time.time + Mathf.Max(0f, delay);
+        StartRecovery();
+        ApplyLightState();
+        return true;
+    }
+
+    void OnEnable()
+    {
+        if (recoveryTime >= 0f)
+            StartRecovery();
+    }
+
+    void OnDisable()
+    {
+        if (recovery != null)
+        {
+            StopCoroutine(recovery);
+            recovery = null;
+        }
+    }
+
+    private void StartRecovery()
+    {
+        if (recoveryTime > Time.time)
+            recovery = StartCoroutine(FixLightAfterDelay());
+        else
+            RestoreLight();
+    }
+
     public void SetPower(bool isPowered)
     {
         IsPowered = isPowered;
@@ -42,7 +93,7 @@ public class LightObject : MonoBehaviour
 
     void ApplyLightState()
     {
-        bool lightIsOn = IsPowered && IsOn;
+        bool lightIsOn = IsPowered && IsOn && !IsBroken;
 
         if (lights != null && lights.activeSelf != lightIsOn)
         {
@@ -56,5 +107,19 @@ public class LightObject : MonoBehaviour
             _propertyBlock.SetColor(EmissionColorId, lightIsOn ? onEmissionColor : offEmissionColor);
             modelRenderer.SetPropertyBlock(_propertyBlock);
         }
+    }
+
+    private IEnumerator FixLightAfterDelay()
+    {
+        yield return new WaitForSeconds(recoveryTime - Time.time);
+        RestoreLight();
+    }
+
+    private void RestoreLight()
+    {
+        recovery = null;
+        recoveryTime = -1f;
+        IsBroken = false;
+        ApplyLightState();
     }
 }
