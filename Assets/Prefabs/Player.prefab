@@ -7982,6 +7982,7 @@ GameObject:
   - component: {fileID: 5944484054723053787}
   - component: {fileID: 2631475564358754445}
   - component: {fileID: 1654817135328078222}
+  - component: {fileID: 7963536671249308513}
   - component: {fileID: 4357931089736812854}
   - component: {fileID: 3532741819243505536}
   - component: {fileID: 625291839425303857}
@@ -9443,3 +9444,17 @@ SkinnedMeshRenderer:
     m_Center: {x: -0.000000059604645, y: 0.85583836, z: -0.025292784}
     m_Extent: {x: 1.0221846, y: 0.952499, z: 0.2602875}
   m_DirtyAABB: 0
+--- !u!114 &7963536671249308513
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6453614356037081260}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 057c71fbcc8944e1b5b3b588f62e184f, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::RoomEventRunner
+  roomEvents:
+  - {fileID: 11400000, guid: 84699fba2c07445482fe7158184bf9e3, type: 2}
