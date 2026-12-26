@@ -8,6 +8,7 @@ public class FurnitureDoorInteractable : MonoBehaviour, IInteractable
     [SerializeField] private string interactionName = "the door";
     [SerializeField] private MonoBehaviour keyAccess;
     [SerializeField] private AudioClip openSound;
+    [SerializeField] private AudioClip closeSound;
 
     private Quaternion closedRotation;
     private float currentAngle;
@@ -54,6 +55,8 @@ public class FurnitureDoorInteractable : MonoBehaviour, IInteractable
         isMoving = true;
         if (isOpen && openSound != null)
             AudioSource.PlayClipAtPoint(openSound, transform.position);
+        if (!isOpen && closeSound != null)
+            AudioSource.PlayClipAtPoint(closeSound, transform.position);
         return true;
     }
 

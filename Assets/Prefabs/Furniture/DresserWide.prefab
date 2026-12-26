@@ -127,6 +127,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::DrawerInteractable
   openingTime: 1
   OpeiningDistance: 0.6
+  openAudio: {fileID: 8300000, guid: c95d154077d392547b248199d65e347d, type: 3}
+  closeAudio: {fileID: 8300000, guid: c9f9e6cf438cca4428843c78324093f7, type: 3}
 --- !u!1 &3245031801204199272
 GameObject:
   m_ObjectHideFlags: 0
@@ -254,6 +256,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::DrawerInteractable
   openingTime: 1
   OpeiningDistance: 0.6
+  openAudio: {fileID: 8300000, guid: c95d154077d392547b248199d65e347d, type: 3}
+  closeAudio: {fileID: 8300000, guid: c9f9e6cf438cca4428843c78324093f7, type: 3}
 --- !u!1 &3246313948830025636
 GameObject:
   m_ObjectHideFlags: 0
@@ -381,6 +385,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::DrawerInteractable
   openingTime: 1
   OpeiningDistance: 0.6
+  openAudio: {fileID: 8300000, guid: c95d154077d392547b248199d65e347d, type: 3}
+  closeAudio: {fileID: 8300000, guid: c9f9e6cf438cca4428843c78324093f7, type: 3}
 --- !u!1 &3246612181201094542
 GameObject:
   m_ObjectHideFlags: 0
@@ -508,6 +514,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::DrawerInteractable
   openingTime: 1
   OpeiningDistance: 0.6
+  openAudio: {fileID: 8300000, guid: c95d154077d392547b248199d65e347d, type: 3}
+  closeAudio: {fileID: 8300000, guid: c9f9e6cf438cca4428843c78324093f7, type: 3}
 --- !u!1 &3246717938182389310
 GameObject:
   m_ObjectHideFlags: 0
@@ -635,6 +643,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::DrawerInteractable
   openingTime: 1
   OpeiningDistance: 0.6
+  openAudio: {fileID: 8300000, guid: c95d154077d392547b248199d65e347d, type: 3}
+  closeAudio: {fileID: 8300000, guid: c9f9e6cf438cca4428843c78324093f7, type: 3}
 --- !u!1 &3246775318259366204
 GameObject:
   m_ObjectHideFlags: 0
@@ -883,6 +893,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::DrawerInteractable
   openingTime: 1
   OpeiningDistance: 0.6
+  openAudio: {fileID: 8300000, guid: c95d154077d392547b248199d65e347d, type: 3}
+  closeAudio: {fileID: 8300000, guid: c9f9e6cf438cca4428843c78324093f7, type: 3}
 --- !u!1 &3246886780104883724
 GameObject:
   m_ObjectHideFlags: 0
@@ -1010,6 +1022,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::DrawerInteractable
   openingTime: 1
   OpeiningDistance: 0.6
+  openAudio: {fileID: 8300000, guid: c95d154077d392547b248199d65e347d, type: 3}
+  closeAudio: {fileID: 8300000, guid: c9f9e6cf438cca4428843c78324093f7, type: 3}
 --- !u!1 &3246980903354292602
 GameObject:
   m_ObjectHideFlags: 0
@@ -1137,3 +1151,5 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::DrawerInteractable
   openingTime: 1
   OpeiningDistance: 0.6
+  openAudio: {fileID: 8300000, guid: c95d154077d392547b248199d65e347d, type: 3}
+  closeAudio: {fileID: 8300000, guid: c9f9e6cf438cca4428843c78324093f7, type: 3}

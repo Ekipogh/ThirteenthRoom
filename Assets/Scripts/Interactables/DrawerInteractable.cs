@@ -12,6 +12,9 @@ public class DrawerInteractable : MonoBehaviour, IInteractable
     private Vector3 openLocalPosition;
     private Vector3 target;
 
+    [SerializeField] AudioClip openAudio;
+    [SerializeField] AudioClip closeAudio;
+
     void Awake()
     {
         closedLocalPosition = transform.localPosition;
@@ -31,7 +34,10 @@ public class DrawerInteractable : MonoBehaviour, IInteractable
             target = Approximately(target, openLocalPosition) ? closedLocalPosition : openLocalPosition;
         else
             target = IsOpen() ? closedLocalPosition : openLocalPosition;
-
+        if (Approximately(target, openLocalPosition) && openAudio != null)
+            AudioSource.PlayClipAtPoint(openAudio, transform.position);
+        else if (!Approximately(target, openLocalPosition) && closeAudio != null)
+            AudioSource.PlayClipAtPoint(closeAudio, transform.position);
         isOpening = true;
         return true;
     }

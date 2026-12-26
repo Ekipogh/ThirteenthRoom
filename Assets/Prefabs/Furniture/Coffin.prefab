@@ -298,4 +298,5 @@ MonoBehaviour:
   openingTime: 1
   interactionName: the lid
   keyAccess: {fileID: 0}
-  openSound: {fileID: 0}
+  openSound: {fileID: 8300000, guid: 1c657965ef0f7b844b193b88edbe45b9, type: 3}
+  closeSound: {fileID: 8300000, guid: f80c4491ef7b09b4ca4854859ae0c054, type: 3}

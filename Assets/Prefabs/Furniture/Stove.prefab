@@ -358,7 +358,8 @@ MonoBehaviour:
   openingTime: 1
   interactionName: the door
   keyAccess: {fileID: 0}
-  openSound: {fileID: 0}
+  openSound: {fileID: 8300000, guid: a72d0e5f61904a84bb2027655045a045, type: 3}
+  closeSound: {fileID: 8300000, guid: 7b9475a07d5902544a408b3f8b9d719f, type: 3}
 --- !u!1 &6316121262127839428
 GameObject:
   m_ObjectHideFlags: 0
@@ -465,6 +466,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::DrawerInteractable
   openingTime: 1
   OpeiningDistance: 0.4
+  openAudio: {fileID: 8300000, guid: 1c657965ef0f7b844b193b88edbe45b9, type: 3}
+  closeAudio: {fileID: 8300000, guid: 7b9475a07d5902544a408b3f8b9d719f, type: 3}
 --- !u!65 &2841624352322643482
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -616,4 +619,5 @@ MonoBehaviour:
   openingTime: 1
   interactionName: the door
   keyAccess: {fileID: 0}
-  openSound: {fileID: 0}
+  openSound: {fileID: 8300000, guid: a72d0e5f61904a84bb2027655045a045, type: 3}
+  closeSound: {fileID: 8300000, guid: 7b9475a07d5902544a408b3f8b9d719f, type: 3}
