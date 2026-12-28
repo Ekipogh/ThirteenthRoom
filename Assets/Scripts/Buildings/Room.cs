@@ -73,6 +73,8 @@ public class Room : MonoBehaviour
     [Header("Items")]
     private List<SpawnItemDefinition> _requestedItems = new();
     public IReadOnlyList<SpawnItemDefinition> RequestedItems => _requestedItems.AsReadOnly();
+    private readonly List<ItemSpawnRequest> _trackedItemRequests = new();
+    internal IReadOnlyList<ItemSpawnRequest> TrackedItemRequests => _trackedItemRequests;
     // Items to request on room generation, with quantities
     [SerializeField] private List<ItemNeed> itemNeeds = new();
 
@@ -371,6 +373,14 @@ public class Room : MonoBehaviour
         }
 
         return spawnPoints;
+    }
+
+    /// <summary>Registers a distinct request before initial placement. Callbacks run after all results are set.</summary>
+    public ItemSpawnRequest RequestTrackedItem(SpawnItemDefinition item, Action<ItemSpawnRequest> onResolved = null)
+    {
+        var request = new ItemSpawnRequest(item, onResolved);
+        _trackedItemRequests.Add(request);
+        return request;
     }
 
     public void RequestItem(SpawnItemDefinition item)

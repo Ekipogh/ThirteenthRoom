@@ -74,6 +74,14 @@ public static class ObjectDependencyChecks
             var flexible = MakeRoom("Flexible provider"); Point(flexible, a, b); Point(flexible, a);
             Needs(lab, Need(a), Need(b));
             Assert(ObjectDependencyPlanner.TryPlan(new[]{new[]{lab},new[]{flexible}}, out _, out assignments, out error) && assignments.Count == 2, "Global matching reassigns flexible point"); checks++;
+            Needs(lab, Need(a));
+            Assert(ObjectDependencyPlanner.TryPlan(new[]{new[]{lab},new[]{flexible}}, new[]{Need(b)}, out _, out assignments, out error) &&
+                assignments.Exists(x => x.PointIndex == 0 && x.Definition == b) &&
+                assignments.Exists(x => x.PointIndex == 1 && x.Definition == a),
+                "Mansion and room objects share the same point matching pass"); checks++;
+            Assert(ObjectDependencyPlanner.TryPlan(new[]{new[]{lab},new[]{flexible}}, new[]{Need(a)}, out _, out assignments, out error) &&
+                assignments.Count == 2, "Mansion quantity adds to the shared room requirement"); checks++;
+            Needs(lab, Need(a), Need(b));
             var sharedPointRoom = MakeRoom("Single flexible provider"); Point(sharedPointRoom, a, b);
             Assert(!ObjectDependencyPlanner.TryPlan(new[]{new[]{lab},new[]{sharedPointRoom},new[]{empty}}, out _, out _, out _), "One flexible point cannot satisfy both demands"); checks++;
             Assert(ObjectDependencyPlanner.TryPlan(new[]{new[]{lab},new[]{sharedPointRoom},new[]{empty,provider}}, out choices, out assignments, out error, 2), error); checks++;

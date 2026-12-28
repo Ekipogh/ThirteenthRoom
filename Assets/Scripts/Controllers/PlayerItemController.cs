@@ -51,14 +51,16 @@ public class PlayerItemController : MonoBehaviour
         Notify();
     }
 
-    public bool TryOpenDocument(DocumentDefinition document)
+    public bool TryOpenDocument(DocumentDefinition document) => TryOpenDocument(document, null);
+
+    public bool TryOpenDocument(DocumentDefinition document, string textOverride)
     {
         if (document == null || !isActiveAndEnabled || !GameplayActive ||
             OverlayOpen || Time.timeScale <= 0f || _readerClosedFrame == Time.frameCount)
             return false;
 
         _documentReader ??= new DocumentReaderUI(transform, CloseDocument);
-        _documentReader.Show(document);
+        _documentReader.Show(document, textOverride);
         IsDocumentOpen = true;
         SetOverlayInputBlocked(true);
         return true;

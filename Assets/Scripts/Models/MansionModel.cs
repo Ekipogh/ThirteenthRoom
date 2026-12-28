@@ -67,6 +67,8 @@ public class MansionModel
     public IReadOnlyList<Room> Rooms => _rooms;
     public IReadOnlyList<RoomConnection> Connections => _connections;
 
+    internal HashSet<ItemDefinition> SpawnedUniqueItems { get; } = new();
+
     public IReadOnlyList<SpawnItemDefinition> InitialSpawnItemDefinitions { get; } = new List<SpawnItemDefinition>();
 
     public MansionModel(IEnumerable<Room> rooms, IEnumerable<RoomConnection> connections, IEnumerable<SpawnItemDefinition> initialSpawnItemDefinitions)

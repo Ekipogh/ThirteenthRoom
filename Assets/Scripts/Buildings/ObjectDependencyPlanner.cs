@@ -17,9 +17,31 @@ public static class ObjectDependencyPlanner
     public static bool TryPlan(IReadOnlyList<Room[]> options, out int[] choices,
         out List<Assignment> assignments, out string error, int searchBudget = 4096)
     {
+        return TryPlan(options, null, out choices, out assignments, out error, searchBudget);
+    }
+
+    public static bool TryPlan(IReadOnlyList<Room[]> options, IReadOnlyList<ObjectRequirement> mansionNeeds,
+        out int[] choices, out List<Assignment> assignments, out string error, int searchBudget = 4096)
+    {
         choices = new int[options.Count];
         assignments = null;
         error = null;
+        var mansionCounts = new Dictionary<SpawnObjectDefinition, long>();
+        if (mansionNeeds != null)
+        {
+            foreach (var need in mansionNeeds)
+            {
+                if (need == null || need.Object == null || !need.Object.IsValid || need.Quantity < 1)
+                {
+                    error = "The mansion has an invalid object requirement.";
+                    return false;
+                }
+
+                mansionCounts.TryGetValue(need.Object, out long count);
+                mansionCounts[need.Object] = count + need.Quantity;
+            }
+        }
+
         foreach (var rooms in options)
         {
             if (rooms == null || rooms.Length == 0) { error = "A room cell has no compatible prefab."; return false; }
@@ -34,7 +56,7 @@ public static class ObjectDependencyPlanner
             }
         }
         var visited = new HashSet<string>();
-        bool success = Search(options, choices, visited, ref searchBudget, out assignments, out error);
+        bool success = Search(options, mansionCounts, choices, visited, ref searchBudget, out assignments, out error);
         if (!success && searchBudget <= 0) error += " Object planning search budget exhausted.";
         return success;
     }
@@ -53,23 +75,30 @@ public static class ObjectDependencyPlanner
         return points.ToArray();
     }
 
-    static bool Search(IReadOnlyList<Room[]> options, int[] choices, HashSet<string> visited,
+    static bool Search(IReadOnlyList<Room[]> options, Dictionary<SpawnObjectDefinition, long> mansionCounts,
+        int[] choices, HashSet<string> visited,
         ref int budget, out List<Assignment> assignments, out string error)
     {
         assignments = null;
         error = "No compatible object assignment.";
         if (budget-- <= 0 || !visited.Add(string.Join(",", choices))) return false;
-        var requirements = new Dictionary<SpawnObjectDefinition, int>();
+        var requirements = new Dictionary<SpawnObjectDefinition, long>();
         var points = new List<ObjectSpawnPoint>();
         var locations = new List<(int room, int point)>();
         for (int r = 0; r < options.Count; r++)
         {
             Room room = options[r][choices[r]];
             foreach (var need in room.ObjectRequirements)
-                requirements[need.Object] = Math.Max(requirements.TryGetValue(need.Object, out int count) ? count : 0, need.Quantity);
+                requirements[need.Object] = Math.Max(requirements.TryGetValue(need.Object, out long count) ? count : 0, need.Quantity);
             var roomPoints = Points(room);
             for (int p = 0; p < roomPoints.Length; p++) { points.Add(roomPoints[p]); locations.Add((r, p)); }
         }
+        foreach (var pair in mansionCounts)
+        {
+            requirements.TryGetValue(pair.Key, out long roomCount);
+            requirements[pair.Key] = roomCount + pair.Value;
+        }
+
         var demands = new List<SpawnObjectDefinition>();
         SpawnObjectDefinition missing = null;
         foreach (var pair in requirements)
@@ -128,7 +157,7 @@ public static class ObjectDependencyPlanner
                 }
                 if (!relevant) continue;
                 choices[r] = c;
-                if (Search(options, choices, visited, ref budget, out assignments, out error)) return true;
+                if (Search(options, mansionCounts, choices, visited, ref budget, out assignments, out error)) return true;
             }
             choices[r] = previous;
         }

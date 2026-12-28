@@ -1,5 +1,50 @@
+using System;
 using UnityEngine;
+using Random = UnityEngine.Random;
 using System.Collections.Generic;
+
+public enum ItemSpawnStatus
+{
+    Pending,
+    Spawned,
+    Duplicate,
+    InvalidDefinition,
+    NoCompatiblePoint
+}
+
+/// <summary>One initial placement request, even when multiple requests share the same definition.</summary>
+public sealed class ItemSpawnRequest
+{
+    Action<ItemSpawnRequest> _onResolved;
+
+    public SpawnItemDefinition Definition { get; }
+    public ItemSpawnStatus Status { get; private set; }
+    public bool IsResolved => Status != ItemSpawnStatus.Pending;
+    public GameObject Instance { get; private set; }
+    public ItemSpawnPoint SpawnPoint { get; private set; }
+    public Room Room { get; private set; }
+
+    internal ItemSpawnRequest(SpawnItemDefinition definition, Action<ItemSpawnRequest> onResolved)
+    {
+        Definition = definition;
+        _onResolved = onResolved;
+    }
+
+    internal void Resolve(ItemSpawnStatus status, GameObject instance, ItemSpawnPoint point)
+    {
+        Instance = instance;
+        SpawnPoint = point;
+        Room = point != null ? point.GetComponentInParent<Room>() : null;
+        Status = status;
+    }
+
+    internal void NotifyResolved()
+    {
+        var callback = _onResolved;
+        _onResolved = null;
+        callback?.Invoke(this);
+    }
+}
 
 public class ItemSpawner : MonoBehaviour
 {
@@ -15,22 +60,57 @@ public class ItemSpawner : MonoBehaviour
         List<ItemSpawnPoint> availableSpawnPoints = CollectSpawnPoints(mansion);
 
         foreach (SpawnItemDefinition itemDefinition in itemsToSpawn)
+            PlaceItem(itemDefinition, mansion, availableSpawnPoints, scoreManager, out _, out _);
+
+        var pending = new List<ItemSpawnRequest>();
+        var visitedRooms = new HashSet<Room>();
+        foreach (var room in mansion.Rooms)
+            if (room != null && visitedRooms.Add(room))
+                foreach (var request in room.TrackedItemRequests)
+                    if (!request.IsResolved)
+                        pending.Add(request);
+
+        foreach (var request in pending)
         {
-            if (!IsSpawnableDefinition(itemDefinition))
-            {
-                Debug.LogWarning($"Skipping invalid item definition '{GetItemLabel(itemDefinition)}'.");
-                continue;
-            }
-
-            if (TrySelectSpawnPoint(itemDefinition, availableSpawnPoints, out ItemSpawnPoint chosenSpawnPoint))
-            {
-                SpawnItem(itemDefinition, chosenSpawnPoint, scoreManager);
-                availableSpawnPoints.Remove(chosenSpawnPoint);
-                continue;
-            }
-
-            Debug.LogWarning($"No valid spawn points found for item: {GetItemLabel(itemDefinition)}");
+            var status = PlaceItem(request.Definition, mansion, availableSpawnPoints, scoreManager,
+                out var instance, out var point);
+            request.Resolve(status, instance, point);
         }
+
+        foreach (var request in pending)
+        {
+            try { request.NotifyResolved(); }
+            catch (Exception exception) { Debug.LogException(exception, this); }
+        }
+    }
+
+    private ItemSpawnStatus PlaceItem(SpawnItemDefinition definition, MansionModel mansion,
+        List<ItemSpawnPoint> availableSpawnPoints, ScoreManager scoreManager,
+        out GameObject instance, out ItemSpawnPoint point)
+    {
+        instance = null;
+        point = null;
+        if (!IsSpawnableDefinition(definition))
+        {
+            Debug.LogWarning($"Skipping invalid item definition '{GetItemLabel(definition)}'.");
+            return ItemSpawnStatus.InvalidDefinition;
+        }
+
+        var item = definition.ItemDefinition;
+        if (item.IsUnique && mansion.SpawnedUniqueItems.Contains(item))
+            return ItemSpawnStatus.Duplicate;
+
+        if (!TrySelectSpawnPoint(definition, availableSpawnPoints, out point))
+        {
+            Debug.LogWarning($"No valid spawn points found for item: {GetItemLabel(definition)}");
+            return ItemSpawnStatus.NoCompatiblePoint;
+        }
+
+        instance = SpawnItem(definition, point, scoreManager);
+        availableSpawnPoints.Remove(point);
+        if (item.IsUnique)
+            mansion.SpawnedUniqueItems.Add(item);
+        return ItemSpawnStatus.Spawned;
     }
 
     private static List<SpawnItemDefinition> CollectRequestedItems(MansionModel mansion)
@@ -112,14 +192,8 @@ public class ItemSpawner : MonoBehaviour
         return itemDefinition.name;
     }
 
-    private void SpawnItem(SpawnItemDefinition spawnDefinition, ItemSpawnPoint spawnPoint, ScoreManager scoreManager)
+    private GameObject SpawnItem(SpawnItemDefinition spawnDefinition, ItemSpawnPoint spawnPoint, ScoreManager scoreManager)
     {
-        if (spawnDefinition == null || spawnPoint == null)
-        {
-            Debug.LogWarning("Cannot spawn item because definition or spawn point is missing.");
-            return;
-        }
-
         var instance = Instantiate(spawnDefinition.ItemPrefab, spawnPoint.transform.position, Quaternion.identity, spawnPoint.transform);
         if (scoreManager != null) scoreManager.BindHierarchy(instance);
         if (instance.TryGetComponent<ITargetable>(out var targetable))
@@ -131,5 +205,6 @@ public class ItemSpawner : MonoBehaviour
             key.TargetLabel = spawnDefinition.TargetLabel;
         }
         spawnPoint.MarkAsOccupied();
+        return instance;
     }
 }
