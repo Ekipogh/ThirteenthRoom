@@ -8,6 +8,7 @@ public class LabDeskInteractable : MonoBehaviour, IHoldInteractable, IScoreRecei
     [SerializeField] float scoreOnComplete = 50f;
     [SerializeField] ItemDefinition berryDef;
     [SerializeField] ItemDefinition potionDef;
+    [SerializeField] SpawnItemDefinition documentRequest;
     [SerializeField] AudioSource PotionMakingAudio;
     [SerializeField, Min(0.01f)] float _interactionTime = 5f;
 
@@ -17,6 +18,15 @@ public class LabDeskInteractable : MonoBehaviour, IHoldInteractable, IScoreRecei
     float _elapsed;
     bool _isMakingPotion;
     bool _completed;
+
+    void Awake()
+    {
+        if (documentRequest == null) return;
+
+        var room = GetComponentInParent<Room>();
+        if (room != null)
+            room.RequestItem(documentRequest);
+    }
 
     public void BindScoreManager(ScoreManager manager) => scoreManager = manager;
 

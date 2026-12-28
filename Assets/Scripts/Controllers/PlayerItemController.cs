@@ -12,6 +12,10 @@ public class PlayerItemController : MonoBehaviour
     PlayerHandController _hands;
     GameManager _manager;
     float _nextShot;
+    DocumentReaderUI _documentReader;
+    int _readerClosedFrame = -1;
+    public bool IsDocumentOpen { get; private set; }
+    bool OverlayOpen => IsInventoryOpen || IsDocumentOpen;
     CursorLockMode _previousLock;
     bool _previousCursorVisible;
     public ActiveItemSlots Slots { get; private set; }
@@ -40,9 +44,38 @@ public class PlayerItemController : MonoBehaviour
     void Notify() => ViewChanged?.Invoke();
     public void SetInventoryOpen(bool open)
     {
-        if (open && (!GameplayActive || Slots == null)) return;
+        if (open && (!GameplayActive || Slots == null || IsDocumentOpen)) return;
         if (open == IsInventoryOpen) return;
         IsInventoryOpen = open;
+        SetOverlayInputBlocked(open);
+        Notify();
+    }
+
+    public bool TryOpenDocument(DocumentDefinition document)
+    {
+        if (document == null || !isActiveAndEnabled || !GameplayActive ||
+            OverlayOpen || Time.timeScale <= 0f || _readerClosedFrame == Time.frameCount)
+            return false;
+
+        _documentReader ??= new DocumentReaderUI(transform, CloseDocument);
+        _documentReader.Show(document);
+        IsDocumentOpen = true;
+        SetOverlayInputBlocked(true);
+        return true;
+    }
+
+    public void CloseDocument()
+    {
+        if (!IsDocumentOpen) return;
+
+        _documentReader.Hide();
+        IsDocumentOpen = false;
+        _readerClosedFrame = Time.frameCount;
+        SetOverlayInputBlocked(false);
+    }
+
+    void SetOverlayInputBlocked(bool open)
+    {
         if (open)
         {
             _hands?.Cancel();
@@ -58,16 +91,15 @@ public class PlayerItemController : MonoBehaviour
         {
             _player.SetInventoryInputBlocked(false);
             _interactor.SetInventoryInputBlocked(false);
-            Cursor.lockState = GameplayActive ? _previousLock : CursorLockMode.None;
-            Cursor.visible = GameplayActive ? _previousCursorVisible : true;
+            Cursor.lockState = GameplayActive && Time.timeScale > 0f ? _previousLock : CursorLockMode.None;
+            Cursor.visible = !GameplayActive || Time.timeScale <= 0f || _previousCursorVisible;
         }
-        Notify();
     }
     void Update()
     {
-        if (Slots == null) return;
-        if (!GameplayActive || Time.timeScale <= 0f) { _hands?.Cancel(); _audio?.StopItemSounds(); SetInventoryOpen(false); return; }
+        if (!GameplayActive || Time.timeScale <= 0f) { _hands?.Cancel(); _audio?.StopItemSounds(); SetInventoryOpen(false); CloseDocument(); return; }
         if (!string.IsNullOrEmpty(Feedback) && Time.unscaledTime >= _feedbackUntil) { Feedback = ""; Notify(); }
+        if (Slots == null || IsDocumentOpen || _readerClosedFrame == Time.frameCount) return;
         var keyboard = Keyboard.current;
         if (keyboard != null)
         {
@@ -100,12 +132,12 @@ public class PlayerItemController : MonoBehaviour
         ShowFeedback(loaded > 0 ? "Reloaded" : "Cannot reload");
         return loaded > 0;
     }
-    bool CanCommit(InventoryEntry entry) => isActiveAndEnabled && GameplayActive && !IsInventoryOpen && Time.timeScale > 0f &&
+    bool CanCommit(InventoryEntry entry) => isActiveAndEnabled && GameplayActive && !OverlayOpen && _readerClosedFrame != Time.frameCount && Time.timeScale > 0f &&
         Slots?.Selected is InventoryEntry selected && selected.Equals(entry) && Inventory.Quantity(entry) > 0;
     bool CanUse(out InventoryEntry entry)
     {
         entry = Slots?.Selected ?? default;
-        return isActiveAndEnabled && GameplayActive && !IsInventoryOpen && Time.timeScale > 0f &&
+        return isActiveAndEnabled && GameplayActive && !OverlayOpen && _readerClosedFrame != Time.frameCount && Time.timeScale > 0f &&
             (_hands == null || !_hands.IsBusy) && Slots?.Selected != null && Inventory.Quantity(entry) > 0 && !entry.IsInstance;
     }
     public bool TryUseSelected()
@@ -156,7 +188,7 @@ public class PlayerItemController : MonoBehaviour
         if (item.UseAgitation != null) _manager?.ReportAgitation(transform.position, item.UseAgitation);
     }
     void ShowFeedback(string message) { Feedback = message; _feedbackUntil = Time.unscaledTime + 1.8f; Notify(); }
-    void OnDisable() { _hands?.Cancel(); _audio?.StopItemSounds(); if (IsInventoryOpen) SetInventoryOpen(false); }
+    void OnDisable() { _hands?.Cancel(); _audio?.StopItemSounds(); if (IsInventoryOpen) SetInventoryOpen(false); CloseDocument(); }
     void OnDestroy()
     {
         if (Slots != null) { Slots.Changed -= Notify; Slots.Dispose(); }
