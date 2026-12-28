@@ -2344,6 +2344,8 @@ MonoBehaviour:
     Quantity: 1
   - Item: {fileID: 11400000, guid: 70e70f8e653d4624f8585487718e5adc, type: 2}
     Quantity: 2
+  - Item: {fileID: 11400000, guid: 6e134693eabd45b4b47dc10b42f749ba, type: 2}
+    Quantity: 1
 --- !u!1 &1874722950
 GameObject:
   m_ObjectHideFlags: 0

@@ -1545,9 +1545,9 @@ MonoBehaviour:
   Up: {fileID: 0}
   Down: {fileID: 0}
   roomType: 2
-  itemSpawnPointsParent: {fileID: 0}
   lightObjectsParent: {fileID: 1193655451000697833}
   itemNeeds: []
+  objectRequirements: []
 --- !u!65 &779898322600480454
 BoxCollider:
   m_ObjectHideFlags: 0

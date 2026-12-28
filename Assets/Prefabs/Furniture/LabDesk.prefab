@@ -88,6 +88,7 @@ MonoBehaviour:
   scoreOnComplete: 50
   berryDef: {fileID: 11400000, guid: ee2013b13a832d945947fa634aec7182, type: 2}
   potionDef: {fileID: 11400000, guid: e98694e421471144b864a041c3a18117, type: 2}
+  documentRequest: {fileID: 11400000, guid: d20ee4d6d0b640e8b51a7c2f40d2cc77, type: 2}
   PotionMakingAudio: {fileID: 9134250658373440576}
   _interactionTime: 5
   brewingAgitation: {fileID: 0}

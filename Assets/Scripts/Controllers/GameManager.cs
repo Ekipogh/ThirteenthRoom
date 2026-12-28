@@ -71,7 +71,9 @@ public class GameManager : MonoBehaviour
         if (Keyboard.current?.escapeKey.wasPressedThisFrame == true)
         {
             var items = FindFirstObjectByType<PlayerItemController>();
-            if (items != null && items.IsInventoryOpen)
+            if (items != null && items.IsDocumentOpen)
+                items.CloseDocument();
+            else if (items != null && items.IsInventoryOpen)
                 items.SetInventoryOpen(false);
             else
                 ExitGame();
@@ -239,6 +241,7 @@ public class GameManager : MonoBehaviour
         }
 
         currentState = GameState.GameOver;
+        FindFirstObjectByType<PlayerItemController>()?.CloseDocument();
         Debug.Log("Game Over!");
         Cursor.lockState = CursorLockMode.None;
         Cursor.visible = true;

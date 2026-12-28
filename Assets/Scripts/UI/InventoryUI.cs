@@ -61,6 +61,19 @@ public class InventoryUI : MonoBehaviour
         if (_canvas.rect.size != _lastCanvasSize || !Mathf.Approximately(_lastViewportHeight, _viewport.rect.height)) UpdateGeometry();
         if (_dirty) Refresh();
     }
+    internal static void EnsureEventSystem()
+    {
+        var events = FindFirstObjectByType<EventSystem>(FindObjectsInactive.Include);
+        if (events == null) events = new GameObject("EventSystem", typeof(EventSystem), typeof(InputSystemUIInputModule)).GetComponent<EventSystem>();
+        if (!events.gameObject.activeInHierarchy) { events.transform.SetParent(null, false); events.gameObject.SetActive(true); }
+        events.enabled = true;
+        if (events.GetComponent<InputSystemUIInputModule>() == null)
+        {
+            foreach (var old in events.GetComponents<BaseInputModule>()) old.enabled = false;
+            events.gameObject.AddComponent<InputSystemUIInputModule>();
+        }
+    }
+
     void Build()
     {
         var root = new GameObject("InventoryCanvas", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
@@ -71,15 +84,7 @@ public class InventoryUI : MonoBehaviour
         scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
         scaler.referenceResolution = new Vector2(1920, 1080);
         scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand;
-        var events = FindFirstObjectByType<EventSystem>(FindObjectsInactive.Include);
-        if (events == null) events = new GameObject("EventSystem", typeof(EventSystem), typeof(InputSystemUIInputModule)).GetComponent<EventSystem>();
-        if (!events.gameObject.activeInHierarchy) { events.transform.SetParent(null, false); events.gameObject.SetActive(true); }
-        events.enabled = true;
-        if (events.GetComponent<InputSystemUIInputModule>() == null)
-        {
-            foreach (var old in events.GetComponents<BaseInputModule>()) old.enabled = false;
-            events.gameObject.AddComponent<InputSystemUIInputModule>();
-        }
+        EnsureEventSystem();
 
         _overlay = Stretch("InventoryOverlay", _canvas, Vector2.zero, Vector2.zero);
         _dim = Background(_overlay, new Color(0, 0, 0, backgroundDimming), true);

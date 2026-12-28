@@ -1,0 +1,37 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 46703fda17e4af14692d013f5297a15d, type: 3}
+  m_Name: BrewingNoteDefinition
+  m_EditorClassIdentifier: Assembly-CSharp::DocumentDefinition
+  ItemId: brewing_note
+  DisplayName: Brewing note
+  InventoryDetail: 
+  ItemIcon: {fileID: 0}
+  Category: 16
+  IsUnique: 0
+  IsConsumable: 0
+  ScoreOnPickup: 0
+  UseEffect: 0
+  StaminaRestored: 50
+  Ammunition: {fileID: 0}
+  MagazineCapacity: 6
+  ShotRange: 25
+  ShotCooldown: 0.5
+  StunSeconds: 3
+  ReloadSound: {fileID: 0}
+  HandPresentation: {fileID: 0}
+  UseSound: {fileID: 0}
+  UseAgitation: {fileID: 0}
+  documentTitle: Brewing note
+  documentContent: >-
+    Pick a berry from a fruiting plant and bring it to the laboratory desk. Stay at the desk until the potion is ready.
+  documentImage: {fileID: 0}
