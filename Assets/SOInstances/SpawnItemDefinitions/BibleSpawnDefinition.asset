@@ -1,0 +1,17 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ee1e5c36a68a7f048990923cc31d0c80, type: 3}
+  m_Name: BibleSpawnDefinition
+  m_EditorClassIdentifier: Assembly-CSharp::SpawnItemDefinition
+  ItemDefinition: {fileID: 11400000, guid: d471b06f63170a640a1056c095088677, type: 2}
+  ItemPrefab: {fileID: 8294450439699313007, guid: 4de486f6487cf7b4c982cffc9fe11622, type: 3}
+  targetID: 
