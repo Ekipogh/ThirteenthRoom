@@ -63,11 +63,11 @@ internal sealed class DocumentReaderUI
         _root.gameObject.SetActive(false);
     }
 
-    public void Show(DocumentDefinition document)
+    public void Show(DocumentDefinition document, string textOverride)
     {
         InventoryUI.EnsureEventSystem();
         _title.text = string.IsNullOrWhiteSpace(document.DocumentTitle) ? document.DisplayName : document.DocumentTitle;
-        _body.text = document.DocumentContent ?? string.Empty;
+        _body.text = textOverride ?? document.DocumentContent ?? string.Empty;
         _image.sprite = document.DocumentImage;
         bool hasImage = _image.sprite != null;
         _read.gameObject.SetActive(hasImage);

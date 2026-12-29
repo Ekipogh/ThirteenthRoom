@@ -4,6 +4,10 @@ using UnityEngine;
 public class DocumentInteractable : MonoBehaviour, IInteractable
 {
     [SerializeField] private DocumentDefinition documentDefinition;
+    private string textOverride;
+
+    /// <summary>Sets this instance's text for subsequent reads. Null restores the authored text.</summary>
+    public void SetTextOverride(string text) => textOverride = text;
 
     public string GetInteractionPrompt(PlayerInteractor playerInteractor)
     {
@@ -18,6 +22,6 @@ public class DocumentInteractable : MonoBehaviour, IInteractable
     {
         return playerInteractor != null && documentDefinition != null &&
             playerInteractor.TryGetComponent<PlayerItemController>(out var items) &&
-            items.TryOpenDocument(documentDefinition);
+            items.TryOpenDocument(documentDefinition, textOverride);
     }
 }

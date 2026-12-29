@@ -17,7 +17,7 @@ MonoBehaviour:
   InventoryDetail: 
   ItemIcon: {fileID: 0}
   Category: 16
-  IsUnique: 0
+  IsUnique: 1
   IsConsumable: 0
   ScoreOnPickup: 0
   UseEffect: 0
@@ -32,6 +32,7 @@ MonoBehaviour:
   UseSound: {fileID: 0}
   UseAgitation: {fileID: 0}
   documentTitle: Caretaker's note
-  documentContent: >-
-    Keep a torch close after sundown. I used to leave one ready before making my rounds. The halls are harder to find your way through once the lamps go out.
+  documentContent: '>- Keep a torch close after sundown. I used to leave one ready
+    before making my rounds. The halls are harder to find your way through once the
+    lamps go out.'
   documentImage: {fileID: 0}

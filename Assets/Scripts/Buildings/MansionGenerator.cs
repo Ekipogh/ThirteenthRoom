@@ -33,6 +33,9 @@ public class MansionGenerator : MonoBehaviour
     [Header("Items")]
     [SerializeField] ItemNeed[] itemNeeds;
 
+    [Header("Objects")]
+    [SerializeField] ObjectRequirement[] objectNeeds;
+
     private const int MaxLayoutAttempts = 50;
     private const int DoorNorth = 1 << 0;
     private const int DoorEast = 1 << 1;
@@ -151,7 +154,18 @@ public class MansionGenerator : MonoBehaviour
             options.Add(candidates);
             rooms.Add(candidateRooms.ToArray());
         }
-        if (!ObjectDependencyPlanner.TryPlan(rooms, out var choices, out assignments, out error)) return false;
+        int[] choices;
+        if (objectNeeds == null || objectNeeds.Length == 0)
+        {
+            if (!ObjectDependencyPlanner.TryPlan(rooms, out choices, out assignments, out error)) return false;
+        }
+        else if (!ObjectDependencyPlanner.TryPlan(rooms, objectNeeds, out choices, out assignments, out error))
+        {
+            string objectFailure = error;
+            if (!ObjectDependencyPlanner.TryPlan(rooms, out choices, out assignments, out error)) return false;
+
+            Debug.LogWarning($"Skipping mansion object requests: {objectFailure}", this);
+        }
         placements = new List<RoomPlacement>();
         int offset = 1 + (floorCount > 1 ? floorCount : 0);
         for (int i = 0; i < options.Count; i++) placements.Add(options[i][choices[offset + i]]);

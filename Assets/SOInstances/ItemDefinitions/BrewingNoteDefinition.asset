@@ -17,7 +17,7 @@ MonoBehaviour:
   InventoryDetail: 
   ItemIcon: {fileID: 0}
   Category: 16
-  IsUnique: 0
+  IsUnique: 1
   IsConsumable: 0
   ScoreOnPickup: 0
   UseEffect: 0
@@ -32,6 +32,6 @@ MonoBehaviour:
   UseSound: {fileID: 0}
   UseAgitation: {fileID: 0}
   documentTitle: Brewing note
-  documentContent: >-
-    Pick a berry from a fruiting plant and bring it to the laboratory desk. Stay at the desk until the potion is ready.
+  documentContent: '>- Pick a berry from a fruiting plant and bring it to the laboratory
+    desk. Stay at the desk until the potion is ready.'
   documentImage: {fileID: 0}
