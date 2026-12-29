@@ -16,7 +16,7 @@ MonoBehaviour:
   DisplayName: Skull
   InventoryDetail: 
   ItemIcon: {fileID: 21300000, guid: 2c28fd6a40ef2cb42aeba53446a01def, type: 3}
-  Category: 0
+  Category: 1
   IsUnique: 0
   IsConsumable: 0
   ScoreOnPickup: 0
@@ -28,6 +28,6 @@ MonoBehaviour:
   ShotCooldown: 0.5
   StunSeconds: 3
   ReloadSound: {fileID: 0}
-  HandPresentation: {fileID: 0}
+  HandPresentation: {fileID: 11400000, guid: 18b7a59ae6494c1eba3db4826c0a56ea, type: 2}
   UseSound: {fileID: 0}
   UseAgitation: {fileID: 0}

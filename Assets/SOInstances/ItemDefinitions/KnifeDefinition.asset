@@ -13,10 +13,10 @@ MonoBehaviour:
   m_Name: KnifeDefinition
   m_EditorClassIdentifier: Assembly-CSharp::ItemDefinition
   ItemId: quest_knife
-  DisplayName: Butchers Knife
+  DisplayName: Butcher's Knife
   InventoryDetail: 
   ItemIcon: {fileID: 21300000, guid: 7ae90239cf5aa0c4fadb52b97843aef2, type: 3}
-  Category: 0
+  Category: 1
   IsUnique: 0
   IsConsumable: 0
   ScoreOnPickup: 0
@@ -28,6 +28,6 @@ MonoBehaviour:
   ShotCooldown: 0.5
   StunSeconds: 3
   ReloadSound: {fileID: 0}
-  HandPresentation: {fileID: 0}
+  HandPresentation: {fileID: 11400000, guid: bcb75211f18d4004850a339a0289dd5a, type: 2}
   UseSound: {fileID: 0}
   UseAgitation: {fileID: 0}

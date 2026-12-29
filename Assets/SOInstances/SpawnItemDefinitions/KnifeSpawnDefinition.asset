@@ -14,4 +14,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::SpawnItemDefinition
   ItemDefinition: {fileID: 11400000, guid: 2be02b1a852b718428711de880677059, type: 2}
   ItemPrefab: {fileID: 845342263034387850, guid: e7a6ccf4998630a4b9b37bd19831eec6, type: 3}
+  UseSpawnPointRotation: 1
+  SpawnScaleMultiplier: 0.85
   targetID: 
