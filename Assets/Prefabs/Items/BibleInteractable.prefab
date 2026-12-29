@@ -69,7 +69,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ItemPickup
   itemDefinition: {fileID: 11400000, guid: d471b06f63170a640a1056c095088677, type: 2}
   quantity: 1
-  PickupSound: {fileID: 0}
+  PickupSound: {fileID: 8300000, guid: ea10e965ff2a1d54a88c573bdb6c8870, type: 3}
   scoreManager: {fileID: 0}
 --- !u!1001 &6969801085870937956
 PrefabInstance:

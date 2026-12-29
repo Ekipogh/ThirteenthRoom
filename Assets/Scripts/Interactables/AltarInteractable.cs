@@ -5,7 +5,8 @@ public class AltarInteractable : MonoBehaviour, IScoreReceiver
 {
     [SerializeField] private List<Transform> AltarPedistals;
     [SerializeField] private List<SpawnItemDefinition> AltarItems;
-    [SerializeField] private SpawnItemDefinition PoemDocument;
+    private List<ItemDefinition> _choosenItems;
+    [SerializeField] private SpawnItemDefinition PoemSpawnDefinition;
 
     [SerializeField] private ScoreManager scoreManager;
     [SerializeField] private float _altarScore = 150f;
@@ -30,13 +31,36 @@ public class AltarInteractable : MonoBehaviour, IScoreReceiver
 
     }
 
+    private List<ItemDefinition> ChooseItems()
+    {
+        var candidates = new List<SpawnItemDefinition>(AltarItems);
+        var chosenItems = new List<ItemDefinition>(3);
+
+        for (int i = 0; i < 3; i++)
+        {
+            int selectedIndex = Random.Range(i, candidates.Count);
+            (candidates[i], candidates[selectedIndex]) = (candidates[selectedIndex], candidates[i]);
+            chosenItems.Add(candidates[i].ItemDefinition);
+        }
+
+        return chosenItems;
+    }
+
     void SpawnPoem(Room room)
     {
         if (room != null && AltarItems != null && AltarItems.Count >= 3)
         {
-            string poemText = $"You'll find the {AltarItems[0].ItemDefinition.DisplayName} and seek {AltarItems[1].ItemDefinition.DisplayName} around. {AltarItems[1].ItemDefinition.DisplayName} will make you split apart to cover more ground";
-            PoemDocument.ItemPrefab.GetComponent<DocumentInteractable>().SetTextOverride(poemText);
-            room.RequestItem(PoemDocument);
+            //  Chose 3 items of of AltarItems
+            _choosenItems = ChooseItems();
+            string poemText = $"You'll find the {_choosenItems[0].DisplayName} and seek {_choosenItems[1].DisplayName} around. Look for {_choosenItems[2].DisplayName} and split your group apart to cover more ground";
+            room.RequestTrackedItem(PoemSpawnDefinition, result =>
+            {
+                if (result.Status != ItemSpawnStatus.Spawned ||
+                !result.Instance.TryGetComponent<DocumentInteractable>(out var document))
+                    return;
+
+                document.SetTextOverride(poemText);
+            });
         }
         else
         {
