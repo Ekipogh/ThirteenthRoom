@@ -13,12 +13,12 @@ MonoBehaviour:
   m_Name: BottleDefinitionHands
   m_EditorClassIdentifier: Assembly-CSharp::HandPresentationProfile
   HeldPrefab: {fileID: 7007304198930833431, guid: b6d71c932d5849f48e32e5707ee8c6fb, type: 3}
-  AttachmentPosition: {x: 0.025, y: 0.055, z: 0.03}
-  AttachmentEuler: {x: 35, y: 45, z: -90}
+  AttachmentPosition: {x: 0.025, y: 0.06, z: 0.03}
+  AttachmentEuler: {x: 16.5, y: 45, z: -90}
   AttachmentScale: {x: 0.19, y: 0.19, z: 0.19}
   Grip: {fileID: 7400000, guid: 2bce197fc8dcfd940b7b6e7793e223f5, type: 2}
   Use: {fileID: 0}
   Reload: {fileID: 0}
   UseEffectTime: 0.85
   ReloadEffectTime: 1.1
-  FingerCurl: 0.65
+  FingerCurl: 1

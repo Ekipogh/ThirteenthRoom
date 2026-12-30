@@ -13,8 +13,8 @@ MonoBehaviour:
   m_Name: SkullDefinitionHands
   m_EditorClassIdentifier: Assembly-CSharp::HandPresentationProfile
   HeldPrefab: {fileID: 176349799197555838, guid: 1868d78fa3474cb4a71bc71aa1b7005e, type: 3}
-  AttachmentPosition: {x: 0.045, y: 0.04, z: 0.025}
-  AttachmentEuler: {x: 24.74, y: 218.81, z: 93.71}
+  AttachmentPosition: {x: 0.045, y: 0.05, z: 0.025}
+  AttachmentEuler: {x: -23.7, y: 218.81, z: 93.71}
   AttachmentScale: {x: 0.21, y: 0.21, z: 0.21}
   Grip: {fileID: 7400000, guid: 2bce197fc8dcfd940b7b6e7793e223f5, type: 2}
   Use: {fileID: 0}

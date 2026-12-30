@@ -13,8 +13,8 @@ MonoBehaviour:
   m_Name: KnifeDefinitionHands
   m_EditorClassIdentifier: Assembly-CSharp::HandPresentationProfile
   HeldPrefab: {fileID: 845342263034387850, guid: d775cbc36d354727a5d9e6222954aed8, type: 3}
-  AttachmentPosition: {x: 0.045, y: 0.04, z: 0.025}
-  AttachmentEuler: {x: 335.76, y: 81.24, z: 288.24}
+  AttachmentPosition: {x: 0.08, y: 0.04, z: -0.01}
+  AttachmentEuler: {x: 371.3, y: 148, z: -222.7}
   AttachmentScale: {x: 0.19, y: 0.19, z: 0.19}
   Grip: {fileID: 7400000, guid: 2bce197fc8dcfd940b7b6e7793e223f5, type: 2}
   Use: {fileID: 0}

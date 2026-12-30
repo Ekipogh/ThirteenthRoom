@@ -13,12 +13,12 @@ MonoBehaviour:
   m_Name: CameraDefinitionHands
   m_EditorClassIdentifier: Assembly-CSharp::HandPresentationProfile
   HeldPrefab: {fileID: 305440177933639939, guid: 75ecadf74e324eef878aafea603eefde, type: 3}
-  AttachmentPosition: {x: 0.045, y: 0.04, z: 0.025}
-  AttachmentEuler: {x: 350.02, y: 34.06, z: 269.30}
+  AttachmentPosition: {x: 0.06, y: 0.09, z: 0.025}
+  AttachmentEuler: {x: 350.02, y: 34.06, z: 269.3}
   AttachmentScale: {x: 0.24, y: 0.24, z: 0.24}
   Grip: {fileID: 7400000, guid: 2bce197fc8dcfd940b7b6e7793e223f5, type: 2}
   Use: {fileID: 0}
   Reload: {fileID: 0}
   UseEffectTime: 0.85
   ReloadEffectTime: 1.1
-  FingerCurl: 0.65
+  FingerCurl: 0.262

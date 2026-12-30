@@ -192,6 +192,7 @@ public class PlayerHandController : MonoBehaviour
             var camera = _player.PlayerCamera;
             var lower = camera != null ? _socket.InverseTransformVector(-camera.transform.up * (.65f * CharacterScale * (1f - _itemVisibility))) : Vector3.zero;
             HeldVisual.transform.localPosition = profile.AttachmentPosition + lower;
+            HeldVisual.transform.localRotation = Quaternion.Euler(profile.AttachmentEuler);
         }
         float targetRight = IsBusy || profile != null ? 1f : 0f;
         // Press/reach is right-handed. Leave the left arm with locomotion.

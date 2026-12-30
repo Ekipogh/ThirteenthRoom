@@ -13,8 +13,8 @@ MonoBehaviour:
   m_Name: BibleDefinitionHands
   m_EditorClassIdentifier: Assembly-CSharp::HandPresentationProfile
   HeldPrefab: {fileID: 8294450439699313007, guid: e889df5d02e24db4a3a9a5aeaf6a08f5, type: 3}
-  AttachmentPosition: {x: 0.045, y: 0.045, z: 0.01}
-  AttachmentEuler: {x: 6.89, y: 283.02, z: 83.16}
+  AttachmentPosition: {x: 0.08, y: 0.11, z: 0.025}
+  AttachmentEuler: {x: -11.19, y: 285.5, z: 84}
   AttachmentScale: {x: 0.26, y: 0.26, z: 0.26}
   Grip: {fileID: 7400000, guid: 2bce197fc8dcfd940b7b6e7793e223f5, type: 2}
   Use: {fileID: 0}

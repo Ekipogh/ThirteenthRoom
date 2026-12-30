@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: GobletDefinitionHands
   m_EditorClassIdentifier: Assembly-CSharp::HandPresentationProfile
   HeldPrefab: {fileID: 11146142438542448, guid: 34b2d93bf5ca42bfab2af7dc0dff86d1, type: 3}
-  AttachmentPosition: {x: 0.025, y: 0.055, z: 0.03}
+  AttachmentPosition: {x: 0.05, y: 0.05, z: 0.01}
   AttachmentEuler: {x: 35, y: 45, z: -90}
   AttachmentScale: {x: 0.22, y: 0.22, z: 0.22}
   Grip: {fileID: 7400000, guid: 2bce197fc8dcfd940b7b6e7793e223f5, type: 2}
