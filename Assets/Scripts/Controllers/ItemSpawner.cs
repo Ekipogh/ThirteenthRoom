@@ -194,7 +194,12 @@ public class ItemSpawner : MonoBehaviour
 
     private GameObject SpawnItem(SpawnItemDefinition spawnDefinition, ItemSpawnPoint spawnPoint, ScoreManager scoreManager)
     {
-        var instance = Instantiate(spawnDefinition.ItemPrefab, spawnPoint.transform.position, Quaternion.identity, spawnPoint.transform);
+        Transform placement = spawnPoint.transform;
+        Quaternion rotation = spawnDefinition.UseSpawnPointRotation ? placement.rotation : Quaternion.identity;
+        var instance = Instantiate(spawnDefinition.ItemPrefab, placement.position, rotation);
+        // Keep the pickup at its authored world size while it follows the furniture.
+        instance.transform.SetParent(placement, worldPositionStays: true);
+        instance.transform.localScale *= spawnDefinition.SpawnScaleMultiplier;
         if (scoreManager != null) scoreManager.BindHierarchy(instance);
         if (instance.TryGetComponent<ITargetable>(out var targetable))
         {

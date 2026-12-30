@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 369494443cb633341883e1192e1c6c43, type: 3}
+  m_Name: CameraDefinition
+  m_EditorClassIdentifier: Assembly-CSharp::ItemDefinition
+  ItemId: quest_camera
+  DisplayName: Camera
+  InventoryDetail: 
+  ItemIcon: {fileID: 21300000, guid: 258631cb6a600e8409cd7caf11582e64, type: 3}
+  Category: 1
+  IsUnique: 0
+  IsConsumable: 0
+  ScoreOnPickup: 0
+  AdditionalInformation: A single glass eye steals a moment's light.\nIt keeps a
+    face long after it leaves sight.
+  UseEffect: 0
+  StaminaRestored: 50
+  Ammunition: {fileID: 0}
+  MagazineCapacity: 6
+  ShotRange: 25
+  ShotCooldown: 0.5
+  StunSeconds: 3
+  ReloadSound: {fileID: 0}
+  HandPresentation: {fileID: 11400000, guid: ef1d7f255e6545afb3eca95ae9dbb1e9, type: 2}
+  UseSound: {fileID: 0}
+  UseAgitation: {fileID: 0}
