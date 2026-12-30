@@ -14,7 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ItemDefinition
   ItemId: quest_bottle
   DisplayName: Bottle
-  InventoryDetail: 
+  InventoryDetail: Through a narrow throat the amber spirits sleep.\nA cork holds
+    fast the fire the glass must keep.
   ItemIcon: {fileID: 21300000, guid: fb4cc4e4f3a27c4489c21f6d2ef168f2, type: 3}
   Category: 1
   IsUnique: 0

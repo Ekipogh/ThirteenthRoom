@@ -14,7 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ItemDefinition
   ItemId: quest_goblet
   DisplayName: Goblet
-  InventoryDetail: 
+  InventoryDetail: I stand on one fine foot to meet the toast.\nLift my golden rim
+    to honor your host.
   ItemIcon: {fileID: 21300000, guid: 5641187f941211744962adffcf0ca457, type: 3}
   Category: 1
   IsUnique: 0

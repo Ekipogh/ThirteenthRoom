@@ -4701,7 +4701,7 @@ PrefabInstance:
     - target: {fileID: 6077918027168578539, guid: 075d008a2695cce4eaa1f75bec121137, type: 3}
       propertyPath: DefaultObject
       value: 
-      objectReference: {fileID: 11400000, guid: ab0fe3ea2d7460944b5ec8686601bf0f, type: 2}
+      objectReference: {fileID: 0}
     - target: {fileID: 6077918027168578539, guid: 075d008a2695cce4eaa1f75bec121137, type: 3}
       propertyPath: 'AllowedObjects.Array.data[0]'
       value: 

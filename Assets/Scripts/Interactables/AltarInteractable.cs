@@ -140,6 +140,31 @@ public class AltarInteractable : MonoBehaviour, IScoreReceiver, IInteractable
         return true;
     }
 
+    internal IReadOnlyList<SpawnItemDefinition> Offerings => AltarItems;
+    internal SpawnItemDefinition Poem => PoemSpawnDefinition;
+
+    internal string CreatePoem()
+    {
+        _choosenItems ??= ChooseItems();
+        return "Three gifts shall wake the sleeping stone.\n" +
+            "Bring what these verses make known.\n\n" +
+            string.Join("\n\n", _choosenItems.ConvertAll(item => item.InventoryDetail));
+    }
+
+    private List<ItemDefinition> ChooseItems()
+    {
+        var candidates = new List<SpawnItemDefinition>(AltarItems);
+        var chosenItems = new List<ItemDefinition>(3);
+
+        for (int i = 0; i < 3; i++)
+        {
+            int selectedIndex = Random.Range(i, candidates.Count);
+            (candidates[i], candidates[selectedIndex]) = (candidates[selectedIndex], candidates[i]);
+            chosenItems.Add(candidates[i].ItemDefinition);
+        }
+
+        return chosenItems;
+    }
     void Awake()
     {
         if (AltarItems == null || AltarItems.Count == 0) return;
@@ -159,28 +184,11 @@ public class AltarInteractable : MonoBehaviour, IScoreReceiver, IInteractable
 
     }
 
-    private List<ItemDefinition> ChooseItems()
-    {
-        var candidates = new List<SpawnItemDefinition>(AltarItems);
-        var chosenItems = new List<ItemDefinition>(3);
-
-        for (int i = 0; i < 3; i++)
-        {
-            int selectedIndex = Random.Range(i, candidates.Count);
-            (candidates[i], candidates[selectedIndex]) = (candidates[selectedIndex], candidates[i]);
-            chosenItems.Add(candidates[i].ItemDefinition);
-        }
-
-        return chosenItems;
-    }
-
     void SpawnPoem(Room room)
     {
         if (room != null && AltarItems != null && AltarItems.Count >= 3)
         {
-            //  Chose 3 items of of AltarItems
-            _choosenItems = ChooseItems();
-            string poemText = $"You'll find the {_choosenItems[0].DisplayName} and seek the {_choosenItems[1].DisplayName} around. Look for the {_choosenItems[2].DisplayName} and split your group apart to cover more ground";
+            string poemText = CreatePoem();
             room.RequestTrackedItem(PoemSpawnDefinition, result =>
             {
                 if (result.Status != ItemSpawnStatus.Spawned ||

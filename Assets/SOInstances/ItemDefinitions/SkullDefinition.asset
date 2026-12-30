@@ -14,7 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ItemDefinition
   ItemId: quest_skull
   DisplayName: Skull
-  InventoryDetail: 
+  InventoryDetail: Two hollow eyes, a toothy grin of white.\nWhat once held dreams
+    now stares into the night.
   ItemIcon: {fileID: 21300000, guid: 2c28fd6a40ef2cb42aeba53446a01def, type: 3}
   Category: 1
   IsUnique: 0

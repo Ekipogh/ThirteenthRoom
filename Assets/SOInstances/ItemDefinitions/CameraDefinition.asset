@@ -14,7 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ItemDefinition
   ItemId: quest_camera
   DisplayName: Camera
-  InventoryDetail: 
+  InventoryDetail: A single glass eye steals a moment's light.\nIt keeps a face long
+    after it leaves sight.
   ItemIcon: {fileID: 21300000, guid: 258631cb6a600e8409cd7caf11582e64, type: 3}
   Category: 1
   IsUnique: 0

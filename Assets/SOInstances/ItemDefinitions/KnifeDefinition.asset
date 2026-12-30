@@ -14,7 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ItemDefinition
   ItemId: quest_knife
   DisplayName: Butcher's Knife
-  InventoryDetail: 
+  InventoryDetail: The butcher's edge once parted flesh from bone.\nNow cold and
+    still, it waits to cut alone.
   ItemIcon: {fileID: 21300000, guid: 7ae90239cf5aa0c4fadb52b97843aef2, type: 3}
   Category: 1
   IsUnique: 0
