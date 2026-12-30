@@ -148,7 +148,7 @@ public class AltarInteractable : MonoBehaviour, IScoreReceiver, IInteractable
         _choosenItems ??= ChooseItems();
         return "Three gifts shall wake the sleeping stone.\n" +
             "Bring what these verses make known.\n\n" +
-            string.Join("\n\n", _choosenItems.ConvertAll(item => item.InventoryDetail));
+            string.Join("\n\n", _choosenItems.ConvertAll(item => item.AdditionalInformation));
     }
 
     private List<ItemDefinition> ChooseItems()

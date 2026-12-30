@@ -14,6 +14,8 @@ public class ItemDefinition : ScriptableObject
     public bool IsUnique;
     public bool IsConsumable;
     public int ScoreOnPickup;
+    [TextArea]
+    public string AdditionalInformation;
 
     [Header("Use")]
     public ItemUseEffect UseEffect;
